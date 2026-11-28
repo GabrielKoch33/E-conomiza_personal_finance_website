@@ -4,12 +4,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.exceptions.DataAccessException;
-import com.gabriel.prototype.models.Cofrinho;
 import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 
@@ -18,9 +18,14 @@ import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
  * executeUpdate() → INSERT/UPDATE/DELETE/DDL, devolve int com linhas afetadas
  * execute() → quando não se sabe o tipo, devolve boolean
  * executeBatch() → executa várias operações de uma vez
+ *executeUpdate serve para INSERT, UPDATE e DELETE
+ * use executeQuery para SELECT (combine com ResultSet)
  * **/
-public class UsuarioRepository implements IUsuarioRepository {
+public class UsuarioRepository extends CRUDbase implements IUsuarioRepository {
 
+    public UsuarioRepository() {
+        super("tb_usuario", "id_usuario","nome", "username","senha");
+    }
 
     @Override
     public void save(Usuario usuario) throws DataAccessException {
@@ -33,8 +38,7 @@ public class UsuarioRepository implements IUsuarioRepository {
             ps.setString(1, usuario.getNome());
             ps.setString(2, usuario.getSenhaHash());
             ps.setString(3, usuario.getUsername());
-            // executeUpdate serve para INSERT, UPDATE e DELETE
-            // use executeQuery para SELECT (combine com ResultSet)
+
             ps.executeUpdate();
 
         } catch (SQLException e) {
@@ -43,9 +47,32 @@ public class UsuarioRepository implements IUsuarioRepository {
     }
 
     @Override
-    public int edit(Long id) throws DataAccessException {
+    public int edit(Long id,
+                    ) throws DataAccessException {
+        List<String> param  = new ArrayList<>();
+        List<Object> values = new ArrayList<>();
+
+        if (nome != null) {
+            param.add("nome = ?");
+            values.add(nome);
+        }
+
+        if (username != null) {
+            param.add("username = ?");
+            values.add(username);
+        }
+
+        if (senha != null) {
+            param.add("senha = ?");
+            values.add(senha);
+        }
+
+        if (values.isEmpty()) return 0;
+
         String sql = "UPDATE tb_usuario" +
-                     "   SET ";
+                     "   SET " + String.join(", ", param) +
+                     " WHERE id_usuario = ?";
+
         return 0;
     }
 
@@ -102,5 +129,9 @@ public class UsuarioRepository implements IUsuarioRepository {
         }
         // estudar sobre
         return Optional.empty();
+    }
+
+    public List<String> getCOLLUMNS() {
+        return COLLUMNS;
     }
 }
