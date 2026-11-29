@@ -48,18 +48,16 @@ public abstract class RepositorySupport {
         try (Connection conn = DBConnectionFactory.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql))
         {
-            int i = 1;
+            int i = 0;
             for (Object valor : colunas.values()) {
+                i++;
                 // <?> wildcard, aprender mais sobre isso e métodos de enums
                 if (valor instanceof Enum<?> e) {
                     ps.setObject(i, e.name(), Types.OTHER);
-                    i++;
                     continue;
                 }
                 ps.setObject(i, valor);
-                i++;
             }
-
             ps.executeUpdate();
 
         } catch (SQLException e) {
