@@ -21,63 +21,22 @@ import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
  *executeUpdate serve para INSERT, UPDATE e DELETE
  * use executeQuery para SELECT (combine com ResultSet)
  * **/
-public class UsuarioRepository extends CRUDbase implements IUsuarioRepository {
+public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
 
     public UsuarioRepository() {
         super("tb_usuario", "id_usuario","nome", "username","senha");
     }
 
-    @Override
-    public void save(Usuario usuario) throws DataAccessException {
-        String sql = "INSERT INTO tb_usuario (nome, senha, username)"+
-                         " VALUES (?,?,?)";
+    public void salvar(Usuario usuario) throws DataAccessException {
 
-        try (Connection conn = DBConnectionFactory.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql); )
-        {
-            ps.setString(1, usuario.getNome());
-            ps.setString(2, usuario.getSenhaHash());
-            ps.setString(3, usuario.getUsername());
-
-            ps.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new DataAccessException(e);
-        }
     }
 
-    @Override
-    public int edit(Long id,
-                    ) throws DataAccessException {
-        List<String> param  = new ArrayList<>();
-        List<Object> values = new ArrayList<>();
 
-        if (nome != null) {
-            param.add("nome = ?");
-            values.add(nome);
-        }
-
-        if (username != null) {
-            param.add("username = ?");
-            values.add(username);
-        }
-
-        if (senha != null) {
-            param.add("senha = ?");
-            values.add(senha);
-        }
-
-        if (values.isEmpty()) return 0;
-
-        String sql = "UPDATE tb_usuario" +
-                     "   SET " + String.join(", ", param) +
-                     " WHERE id_usuario = ?";
-
-        return 0;
+    public int editar(Long id) {
+        return 1;
     }
 
-    @Override
-    public int deleteById(Long id) throws DataAccessException {
+    public int deletar(Long id) throws DataAccessException {
         return 1;
     }
 
