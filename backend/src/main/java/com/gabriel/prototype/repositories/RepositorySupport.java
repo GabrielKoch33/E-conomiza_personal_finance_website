@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 public abstract class RepositorySupport {
     protected final String TABLE_NAME;
     protected final List<String> COLLUMNS;
-    protected static final int s;
 
     public String getTableName() {
         return this.TABLE_NAME;
