@@ -43,7 +43,7 @@ public abstract class RepositorySupport {
         placeholders = placeholders.substring(0, placeholders.length()-2);
 
         String sql = "INSERT INTO " + tabela + "(" + insertColunas + ")" +
-                          "VALUES ("+placeholders+")";
+                         " VALUES ("+placeholders+")";
 
         try (Connection conn = DBConnectionFactory.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql))
