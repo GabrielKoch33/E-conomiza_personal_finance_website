@@ -14,6 +14,8 @@ import java.util.Optional;
  * Interfaces quando extender outra não precisam sobrescrever os métodos, nesse caso
  * a interface 'intermediária' acumula os métodos herdados juntamente com os seus.
  * **/
-public interface IUsuarioRepository extends ICrudRepository<Usuario> {
+public interface IUsuarioRepository {
     Optional<Usuario> findByUsername(String username) throws DataAccessException;
+
+    Optional<Usuario> findById(Long id) throws DataAccessException;
 }

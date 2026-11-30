@@ -45,7 +45,7 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
         return Optional.empty();
     }
 
-    @Override
+    //@Override
     public List<Usuario> listAll() throws DataAccessException {
         String sql = "SELECT ";
         try (Connection conn = DBConnectionFactory.getConnection();

@@ -2,16 +2,17 @@ package com.gabriel.prototype.repositories.interfaces;
 
 import com.gabriel.prototype.exceptions.DataAccessException;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
-public interface ICrudRepository<T> {
+public interface ICrudRepository {
 
-    /**SELECT nome, user_name FROM... WHERE id = x**/
-    Optional<T> findById(Long id) throws DataAccessException;
+    void save (String tabela, Map<String, Object> colunas) throws DataAccessException;
 
-    /**SELECT * FROM**/
-    List<T> listAll() throws DataAccessException;
+    void update (String tabela,
+                 Map<String, Object> colunas,
+                 LinkedHashMap<String, Object> condicoes) throws DataAccessException;
+
+    void delete (String tabela,
+                 Map<String, Object> colunas,
+                 LinkedHashMap<String, Object> condicoes) throws DataAccessException;
 }

@@ -2,17 +2,17 @@ package com.gabriel.prototype.repositories;
 
 import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.exceptions.DataAccessException;
+import com.gabriel.prototype.repositories.interfaces.ICrudRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-public abstract class RepositorySupport {
+public abstract class RepositorySupport implements ICrudRepository {
     protected final String TABLE_NAME;
     protected final List<String> COLLUMNS;
 
@@ -32,10 +32,10 @@ public abstract class RepositorySupport {
     /**
     * @param tabela nome da tabela que os dados serão inseridos;
     * @param colunas String - nome da coluna; Object - Instância;
-    * @return void service caso não receber uma exceção retorna true;
     **/
+    @Override
     public void save(String tabela, Map<String, Object> colunas) throws DataAccessException {
-        if (colunas.isEmpty()) return;
+        if (colunas.isEmpty()) throw new DataAccessException(new SQLException());
 
         String insertColunas = String.join(", ", colunas.keySet());
 
@@ -66,13 +66,16 @@ public abstract class RepositorySupport {
     }
 
     /**UPDATE tb SET col1 = x, col2, y WHERE id = z**/
-    public int update(Long id) throws DataAccessException {
-        return 0;
-    };
+    @Override
+    public void update(String tabela,
+                       Map<String, Object> colunas,
+                       LinkedHashMap<String, Object> condicoes) throws DataAccessException {
+    }
 
     /**DELETE FROM tb WHERE id = x**/
-    public int deleteById(Long id) throws DataAccessException {
-        return 0;
-    };
-
+    @Override
+    public void delete(String tabela,
+                           Map<String, Object> colunas,
+                           LinkedHashMap<String, Object> condicoes) throws DataAccessException {
+    }
 }
