@@ -24,20 +24,7 @@ import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
 
     public UsuarioRepository() {
-        super("tb_usuario", "id_usuario","nome", "username","senha");
-    }
-
-    public void salvar(Usuario usuario) throws DataAccessException {
-
-    }
-
-
-    public int editar(Long id) {
-        return 1;
-    }
-
-    public int deletar(Long id) throws DataAccessException {
-        return 1;
+        super("tb_usuario", List.of("id_usuario","nome", "username","senha"));
     }
 
     @Override
@@ -88,9 +75,5 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
         }
         // estudar sobre
         return Optional.empty();
-    }
-
-    public List<String> getCOLLUMNS() {
-        return COLLUMNS;
     }
 }
