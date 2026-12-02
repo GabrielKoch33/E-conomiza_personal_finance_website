@@ -6,7 +6,7 @@ public class Usuario {
     private final Long   id;
     private final String nome ;
     private final String username;
-    private final String senha;
+    private final String senhaHash;
 
     public Usuario (Long id, String nome, String username, String senha) {
         this.id = id;
@@ -15,7 +15,7 @@ public class Usuario {
         if (username == null || username.isBlank() || username.length() > 30) throw new UsernameInvalidoException();
         this.username = username;
         if (senha == null || senha.isBlank() || senha.length() < 6) throw new SenhaFracaException();
-        this.senha = senha;
+        this.senhaHash = senha;
     }
 
     public Long getId() {
@@ -31,6 +31,6 @@ public class Usuario {
     }
 
     public String getSenhaHash() {
-        return this.senha;
+        return this.senhaHash;
     }
 }
