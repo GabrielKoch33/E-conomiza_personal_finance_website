@@ -11,40 +11,71 @@ import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 
 public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
+    public enum ColunasUsuario {
+        ID("id_usuario"),
+        NOME("nome"),
+        USERNAME("username"),
+        SENHA("senha");
 
-    public UsuarioRepository() {
-        super("tb_usuario");
+        private final String coluna;
+
+        ColunasUsuario(String coluna) {
+            this.coluna = coluna;
+        }
+
+        public String getColuna() {
+            return coluna;
+        }
     }
 
-    private Map<String, Object> buildColunas(Usuario usuario, boolean isInsert) {
-        Map<String, Object> colunas = new LinkedHashMap<>();
-        if (isInsert) {
-            colunas.put("id_usuario", usuario.getId());
-        }
-        colunas.put("nome", usuario.getNome());
-        colunas.put("username", usuario.getUsername());
-        colunas.put("senha", usuario.getSenhaHash());
-        return Collections.unmodifiableMap(colunas); // retorna uma cópia que preserva a ordem da linkedHashMap<>()
+
+    public UsuarioRepository() {
+        super(ColunasUsuario.ID.getColuna());
     }
 
     @Override
     public void save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        super.save(conn, this.tabela, this.buildColunas(usuario, true));
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(ColunasUsuario.NOME.getColuna(),     usuario.getNome());
+        colunas.put(ColunasUsuario.USERNAME.getColuna(), usuario.getUsername());
+        colunas.put(ColunasUsuario.SENHA.getColuna(),    usuario.getSenhaHash());
+
+        super.save(conn, this.tabela, colunas);
     }
 
     @Override
-    public void update(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
-        super.update(conn, this.tabela, this.buildColunas(usuario, false), usuario.getId());
+    public void updateSenha(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(ColunasUsuario.SENHA.getColuna(), usuario.getSenhaHash());
+
+        super.update(conn, this.tabela, colunas, usuario.getId());
     }
 
     @Override
-    public void delete(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        super.delete(conn, this.tabela, usuario.getId());
+    public void updateNome(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(ColunasUsuario.NOME.getColuna(), usuario.getNome());
+
+        super.update(conn, this.tabela, colunas, usuario.getId());
+    }
+    @Override
+    public void updateUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(ColunasUsuario.USERNAME.getColuna(), usuario.getUsername());
+        super.update(conn, this.tabela, colunas, usuario.getId());
+    }
+
+    @Override
+    public void deleteById(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+    }
+
+    @Override
+    public void deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
     }
 
     @Override
     public Optional<Usuario> findById(Connection conn, Usuario usuario) throws IllegalArgumentException,  DataAccessException{
-        return Optional.of(new Usuario(2L, "jjj", "kkkk", "12er"));
+        return Optional.of(new Usuario(null, null, null, null));
     }
 
     @Override
@@ -59,10 +90,10 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Usuario resultQuery = new Usuario(
-                            rs.getLong("id_usuario"),
-                            rs.getString("nome"),
-                            rs.getString("username"),
-                            rs.getString("senha")
+                            rs.getLong(ColunasUsuario.ID.getColuna()),
+                            rs.getString(ColunasUsuario.NOME.getColuna()),
+                            rs.getString(ColunasUsuario.USERNAME.getColuna()),
+                            rs.getString(ColunasUsuario.SENHA.getColuna())
                     );
                     return Optional.of(resultQuery);
                 }

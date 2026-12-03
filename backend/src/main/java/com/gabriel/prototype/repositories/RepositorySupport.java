@@ -1,23 +1,20 @@
 package com.gabriel.prototype.repositories;
 
-import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.exceptions.DataAccessException;
+import com.gabriel.prototype.models.Usuario;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Por limitações/falta de intuitividade da CLI, consultas complexas em SELECT ou DELETES de múltiplos registros não serão permitidos
- * Tal funcionalidade fica para o website por ser exibido para o usuário os campos e operadores pré-definidos
- * Por recordação, esse era o corpo de um DELETE com condição
- *     protected void delete(String tabela,
- *                           Map<String, Object> colunas,
- *                           Map<String, Object> condicoes) throws DataAccessException {
- *     }
+ * TODO:
+ * criar de forma sequencial (SEM PULAR DE GALHO EM GALHO) os DML dessa classe
+ * depois eu avanço para as específicas.
  * **/
 public abstract class RepositorySupport {
     protected final String tabela;
@@ -34,7 +31,7 @@ public abstract class RepositorySupport {
      **/
     protected void save(Connection conn,
                         String tabela,
-                        Map<String,Object> colunas) throws IllegalArgumentException, DataAccessException
+                        LinkedHashMap<String,Object> colunas) throws IllegalArgumentException, DataAccessException
     {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
@@ -46,11 +43,11 @@ public abstract class RepositorySupport {
         String sql = "INSERT INTO " + tabela + "(" + insertColunas + ")" +
                          " VALUES ("+placeholders+")";
 
+        // <?> wildcard, aprender mais sobre isso e métodos de enums
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 0;
             for (Object valor : colunas.values()) {
                 i++;
-                // <?> wildcard, aprender mais sobre isso e métodos de enums
                 if (valor instanceof Enum<?> e) {
                     ps.setObject(i, e.name(), Types.OTHER);
                     continue;
@@ -72,7 +69,7 @@ public abstract class RepositorySupport {
      **/
     protected void update(Connection conn,
                           String tabela,
-                          Map<String, Object> colunas,
+                          LinkedHashMap<String, Object> colunas,
                           Long idUsuario) throws IllegalArgumentException, DataAccessException
     {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
@@ -82,7 +79,8 @@ public abstract class RepositorySupport {
                                                .collect(Collectors.joining(", "));
 
         String sql = "UPDATE "+ tabela+
-                       " SET "+ updateColunas;
+                       " SET "+ updateColunas+
+                     " WHERE /";
 
         try (PreparedStatement ps = conn.prepareStatement(sql))
         {
@@ -115,4 +113,7 @@ public abstract class RepositorySupport {
     {
 
     }
+
+    //implementar por último
+    protected abstract Optional<Usuario> findById(Connection conn, Usuario usuario) throws DataAccessException;
 }

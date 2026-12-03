@@ -19,6 +19,7 @@ public class UsuarioService {
     /**
      * Abrir a connection no Service permite que caso ocorra erro em alguma das operações, seja possível dar rollback
      * Isso é muito importante em situações de manipulação de múltiplas tabelas.
+     * Meramente exemplo
      * **/
     public void salvar() throws DataAccessException {
         try (Connection conn = DBConnectionFactory.getConnection()) {
