@@ -70,17 +70,18 @@ public abstract class RepositorySupport {
     protected void update(Connection conn,
                           String tabela,
                           LinkedHashMap<String, Object> colunas,
+                          String colunaId,
                           Long idUsuario) throws IllegalArgumentException, DataAccessException
     {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
-        String updateColunas = colunas.keySet().stream()
+        String placeHoldersUpdate = colunas.keySet().stream()
                                                .map(c -> c + " = ?")
                                                .collect(Collectors.joining(", "));
 
-        String sql = "UPDATE "+ tabela+
-                       " SET "+ updateColunas+
-                     " WHERE /";
+        String sql = "UPDATE "+tabela+
+                       " SET "+placeHoldersUpdate+
+                     " WHERE "+colunaId+" = ?";
 
         try (PreparedStatement ps = conn.prepareStatement(sql))
         {
@@ -94,8 +95,8 @@ public abstract class RepositorySupport {
                 }
                 ps.setObject(i, valor);
             }
-            ps.executeUpdate();
 
+            ps.executeUpdate();
         } catch (SQLException e) {
             throw new DataAccessException(e);
         }
