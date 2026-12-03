@@ -6,15 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
 
-import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 
-/**
- * TODO: passar conn via parametro, o service que deve cuidar do inicio e fim da transacao
- * TODO: terminar métodos específicos dessa classe, aprender collections
- * **/
 public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
 
     public UsuarioRepository() {
@@ -23,7 +18,7 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
     private Map<String, Object> buildColunas(Usuario usuario, boolean isInsert) {
         Map<String, Object> colunas = new LinkedHashMap<>();
-        if (!isInsert) {
+        if (isInsert) {
             colunas.put("id_usuario", usuario.getId());
         }
         colunas.put("nome", usuario.getNome());
@@ -33,32 +28,31 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
     }
 
     @Override
-    public void save(Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        super.save(this.tabela, this.buildColunas(usuario, true));
+    public void save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+        super.save(conn, this.tabela, this.buildColunas(usuario, true));
     }
 
     @Override
-    public void update(Usuario usuario) throws DataAccessException {
-        super.update(this.tabela, this.buildColunas(usuario, true), usuario.getId());
+    public void update(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+        super.update(conn, this.tabela, this.buildColunas(usuario, false), usuario.getId());
     }
 
     @Override
-    public void delete(Usuario usuario) throws DataAccessException{
-        super.delete(this.tabela, usuario.getId());
+    public void delete(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+        super.delete(conn, this.tabela, usuario.getId());
     }
 
     @Override
-    public Optional<Usuario> findById(Usuario usuario) throws DataAccessException{
-        return Optional.of(new Usuario(2L, "jjj", "jjjjd", "12er"));
+    public Optional<Usuario> findById(Connection conn, Usuario usuario) throws IllegalArgumentException,  DataAccessException{
+        return Optional.of(new Usuario(2L, "jjj", "kkkk", "12er"));
     }
 
     @Override
-    public Optional<Usuario> findByUsername(Usuario usuario) throws DataAccessException {
+    public Optional<Usuario> findByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
         String sql  = "SELECT id_usuario, nome, username, senha" +
                       "  FROM tb_usuarios"+
                       " WHERE username = (?)";
-        try (Connection conn = DBConnectionFactory.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, usuario.getUsername());
 

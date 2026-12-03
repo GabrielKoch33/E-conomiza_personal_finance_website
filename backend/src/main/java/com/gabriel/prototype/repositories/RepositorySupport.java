@@ -7,7 +7,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -33,8 +32,10 @@ public abstract class RepositorySupport {
      * @throws IllegalArgumentException caso não venha nenhuma coluna;
      * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected void save(String tabela,
-                        Map<String,Object> colunas) throws IllegalArgumentException, DataAccessException {
+    protected void save(Connection conn,
+                        String tabela,
+                        Map<String,Object> colunas) throws IllegalArgumentException, DataAccessException
+    {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
         String insertColunas = String.join(", ", colunas.keySet());
@@ -45,9 +46,7 @@ public abstract class RepositorySupport {
         String sql = "INSERT INTO " + tabela + "(" + insertColunas + ")" +
                          " VALUES ("+placeholders+")";
 
-        try (Connection conn = DBConnectionFactory.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql))
-        {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 0;
             for (Object valor : colunas.values()) {
                 i++;
@@ -71,9 +70,11 @@ public abstract class RepositorySupport {
      * @param idUsuario id do usuário que será atualizado;
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected void update(String tabela,
+    protected void update(Connection conn,
+                          String tabela,
                           Map<String, Object> colunas,
-                          Long idUsuario) throws IllegalArgumentException, DataAccessException {
+                          Long idUsuario) throws IllegalArgumentException, DataAccessException
+    {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
         String updateColunas = colunas.keySet().stream()
@@ -83,8 +84,7 @@ public abstract class RepositorySupport {
         String sql = "UPDATE "+ tabela+
                        " SET "+ updateColunas;
 
-        try (Connection conn = DBConnectionFactory.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql))
+        try (PreparedStatement ps = conn.prepareStatement(sql))
         {
             int i = 0;
             for (Object valor : colunas.values()) {
@@ -109,7 +109,10 @@ public abstract class RepositorySupport {
      * @param idUsuario id do usuário que será deletado;
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected void delete(String tabela,
-                          Long idUsuario) throws DataAccessException {
+    protected void delete(Connection conn,
+                          String tabela,
+                          Long idUsuario) throws DataAccessException
+    {
+
     }
 }

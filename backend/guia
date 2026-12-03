@@ -1,0 +1,190 @@
+=====================================================================
+E-CONOMIZA CLI - GUIA RAPIDO DE CAMADAS E BOAS PRATICAS
+=====================================================================
+
+REGRA DE OURO
+  Cada camada conhece SO a camada logo abaixo. Dependencia sempre
+  aponta para baixo, nunca para cima.
+
+  UI/Menu (CLI)  ->  Service  ->  Repository  ->  Banco (JDBC)
+                          \------>  Model  <------/
+  (Model e Exception sao transversais: todos podem usar.)
+
+PORQUE ISSO IMPORTA
+  Na versao web, a camada UI/Menu vira Controller (REST), o Repository
+  vira Spring Data JPA, e o Service e o Model ficam quase intactos.
+  Se o CLI respeitar as fronteiras, a migracao e troca de "casca",
+  nao reescrita.
+
+---------------------------------------------------------------------
+1) MODEL (dominio)
+---------------------------------------------------------------------
+  O QUE E: entidades (Transacao, Cofrinho, Categoria...) e enums.
+  FAZ:
+   - Guarda estado + invariantes proprias (valor > 0, nome nao vazio,
+     tipo coerente com os campos). Objeto invalido NAO existe.
+   - Regras que dependem so dos dados do proprio objeto.
+  NAO FAZ:
+   - SQL, Scanner, System.out, acesso a outro objeto via banco.
+  PORQUE: e o coracao do sistema; tem que funcionar sem banco e sem
+  terminal (testavel com JUnit puro).
+
+---------------------------------------------------------------------
+2) EXCEPTION
+---------------------------------------------------------------------
+  - Excecoes de negocio (SaldoInsuficienteException,
+    RecursoNaoEncontradoException) separadas das tecnicas
+    (erro de banco).
+  - Model/Service LANCAM excecoes de negocio.
+  - Repository converte SQLException em excecao propria
+    (ex: RepositoryException) -> camadas de cima nao conhecem JDBC.
+  - Quem CAPTURA e mostra mensagem ao usuario: so a UI/Menu.
+  - Nunca engolir excecao (catch vazio). Nunca printStackTrace como
+    tratamento.
+
+---------------------------------------------------------------------
+3) REPOSITORY (persistencia)
+---------------------------------------------------------------------
+  O QUE E: unica camada que fala SQL/JDBC.
+  ESTRUTURA: interface (contrato) + implementacao JDBC.
+   - Interface: salvar, buscarPorId, listar..., atualizar, deletar.
+     Fala a linguagem do DOMINIO (recebe/retorna Model), nao de SQL.
+   - Implementacao: PreparedStatement, ResultSet -> Model.
+  FAZ:
+   - CRUD e consultas (SELECTs especificos de cada repository).
+   - Mapear linha do banco <-> objeto Model.
+  NAO FAZ:
+   - Regra de negocio (ex: "saldo nao pode ficar negativo").
+   - Decidir QUAL operacao fazer. So executa o que o Service manda.
+   - Interagir com o usuario.
+  BOAS PRATICAS:
+   - SEMPRE PreparedStatement com parametros (nunca concatenar
+     string = SQL injection e bugs de tipo).
+   - try-with-resources em Connection/Statement/ResultSet.
+   - Repository nao abre transacao de negocio sozinho: quem
+     coordena varias operacoes e o Service (ver item 4).
+   - Um repository por agregado/tabela principal. Tabelas filhas
+     (hierarquia de transacao) ficam sob o repository do pai.
+   - Helper de DML dinamico: fica em classe utilitaria da camada de
+     persistencia (ex: infra/jdbc). Repository USA o helper; o helper
+     NAO conhece nenhum Model especifico.
+
+---------------------------------------------------------------------
+4) SERVICE (regras de negocio)
+---------------------------------------------------------------------
+  O QUE E: onde as regras do sistema moram e onde os casos de uso
+  sao orquestrados.
+  FAZ:
+   - Regras que envolvem VARIOS objetos/consultas:
+       saldo disponivel nunca negativo, sem data futura,
+       usuario so acessa seus dados, deposito automatico,
+       categoria excluida -> SEM CATEGORIA.
+   - Chama um ou mais repositories e monta o resultado.
+   - Define a FRONTEIRA DA TRANSACAO: o que precisa dar certo
+     junto (ex: criar transacao + atualizar algo relacionado).
+  NAO FAZ:
+   - SQL ou JDBC direto.
+   - Scanner / println / formatacao de tela.
+  PORQUE: se a regra esta no Service, ela vale para CLI, API e testes.
+  Se estiver no menu, voce reescreve tudo na web.
+
+  CHECK RAPIDO "Model ou Service?"
+   - Depende so do proprio objeto?        -> Model
+   - Precisa consultar outros dados/banco? -> Service
+
+---------------------------------------------------------------------
+5) UI / MENU (camada de entrada - vira Controller na web)
+---------------------------------------------------------------------
+  FAZ:
+   - Ler entrada (Scanner), converter texto -> tipos, chamar Service,
+     imprimir resultado, capturar excecoes e mostrar mensagem.
+   - Validacao de FORMATO (isso e numero? campo vazio?).
+  NAO FAZ:
+   - Regra de negocio, SQL, acesso direto a Repository.
+  PORQUE: e a camada mais descartavel; so traduz usuario <-> sistema.
+  O equivalente web: Controller recebe JSON, chama Service, devolve JSON.
+
+---------------------------------------------------------------------
+6) INFRA / CONFIG (ConnectionFactory e afins)
+---------------------------------------------------------------------
+  - ConnectionFactory: unico lugar que sabe URL/usuario/senha do
+    banco. Repositories recebem a conexao (ou a factory), nao criam.
+  - Credenciais fora do codigo (variavel de ambiente / arquivo
+    de config ignorado pelo git). Nunca commitar senha.
+  - Montagem das dependencias (quem cria repo -> service -> menu)
+    acontece num ponto so (Main / classe de bootstrap):
+       Repository repo = new XRepositoryJdbc(factory);
+       Service svc = new XService(repo);       // via construtor
+       Menu menu = new XMenu(svc);
+    Injecao por CONSTRUTOR = mesma ideia que o Spring faz depois.
+  - Service depende da INTERFACE do Repository, nunca da
+    implementacao concreta.
+
+---------------------------------------------------------------------
+ESTRUTURA DE PACOTES SUGERIDA (package by feature, como no plano web)
+---------------------------------------------------------------------
+  economiza/
+    transacao/   -> model, repository, service, menu
+    cofrinho/    -> model, repository, service, menu
+    categoria/   -> idem
+    investimento/-> idem
+    shared/      -> exception, infra (ConnectionFactory, helper DML),
+                    util   (SO o que e realmente compartilhado)
+    Main
+
+  Porque por feature: ao migrar para Spring, cada modulo ja vira
+  um modulo (controller/service/repository/model/dto).
+  Regra: um modulo so acessa outro modulo pelo SERVICE dele,
+  nunca pelo repository do outro.
+
+---------------------------------------------------------------------
+BOAS PRATICAS GERAIS
+---------------------------------------------------------------------
+  [ ] Nome revela intencao (EstoqueService, nao Manager/Helper).
+  [ ] Metodo faz UMA coisa; classe tem UMA responsabilidade.
+  [ ] Dinheiro: BigDecimal (nunca double/float).
+  [ ] Datas: java.time (LocalDate/LocalDateTime).
+  [ ] user_id vem do usuario logado/sessao, nunca digitado em tela
+      nem confiado do input (prepara para seguranca na web).
+  [ ] Valores derivados (saldo, patrimonio, total nos cofrinhos)
+      CALCULADOS por consulta/view, nao guardados em coluna.
+  [ ] Operacao que mexe em varias tabelas = uma transacao JDBC
+      (setAutoCommit(false), commit, rollback no catch).
+  [ ] Integridade tambem no banco (FK, CHECK, ON DELETE CASCADE);
+      Java valida, banco garante. Uma rede de seguranca nao
+      substitui a outra.
+  [ ] Model nao expoe lista interna mutavel (devolver copia/imutavel).
+  [ ] Testar Model e Service sem banco (repository falso/mock);
+      testar Repository contra banco de teste.
+  [ ] Commits pequenos, 1 mudanca logica por commit.
+
+---------------------------------------------------------------------
+ANTI-PADROES (sinal de alerta)
+---------------------------------------------------------------------
+  X Menu chamando Repository direto (pula o Service).
+  X SQL dentro de Service ou Menu.
+  X "if (saldo < valor)" dentro do Repository.
+  X Service imprimindo com System.out.
+  X Model recebendo Connection ou Scanner.
+  X Repository que decide regra ("se tipo = X, entao...").
+  X Classe "Utils" gigante com tudo dentro.
+  X catch (Exception e) {} vazio.
+  X Variavel de estado estatica guardando dados do usuario.
+
+---------------------------------------------------------------------
+FLUXO EXEMPLO: registrar uma DESPESA
+---------------------------------------------------------------------
+  1. Menu: le valor, categoria, data -> converte tipos.
+  2. Menu chama TransacaoService.registrarDespesa(dados).
+  3. Service: cria o Model (Model valida o proprio estado);
+     verifica data nao futura, categoria do usuario/global,
+     saldo disponivel suficiente (consulta via repository).
+  4. Service chama TransacaoRepository.salvar(transacao)
+     (dentro de uma transacao JDBC se houver mais de um passo).
+  5. Repository monta o SQL, executa, converte erros em excecao propria.
+  6. Menu captura excecao de negocio -> mostra mensagem amigavel;
+     sucesso -> mostra confirmacao.
+
+  Cada passo esta na camada certa; trocar o Menu por um Controller
+  REST nao altera os passos 3 a 5.
+=====================================================================
