@@ -8,12 +8,11 @@ public class Categoria {
     private final boolean isPadrao;
     private final Usuario usuarioCriador;
 
-    public Categoria(String nome, boolean padrao, Usuario usuarioCriador) {
-        this.id = null;
+    public Categoria(Long id, String nome, boolean padrao, Usuario usuarioCriador) {
+        this.id = id;
         this.isPadrao = padrao;
         if (nome == null || nome.isBlank()) throw new NomeCategoriaVazioException();
         this.nome = nome;
-        if (usuarioCriador == null) throw new UsuarioCriadorInvalidoException();
         this.usuarioCriador = usuarioCriador;
     }
 

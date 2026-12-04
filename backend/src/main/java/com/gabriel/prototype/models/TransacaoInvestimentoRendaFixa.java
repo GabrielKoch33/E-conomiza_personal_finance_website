@@ -16,6 +16,7 @@ public class TransacaoInvestimentoRendaFixa extends TransacaoInvestimento {
     private final double taxa;
     private final LocalDateTime dataVencimento;
 
+    /**Validar input de data vencimento passado no front e service**/
     public TransacaoInvestimentoRendaFixa(Long id, Usuario usuarioTransacao, EnumTipoOperacao enumTipoOperacao,
                                           LocalDateTime dataTransacao, BigDecimal valorTransacao,
                                           LocalDateTime dataVencimento,
@@ -28,7 +29,7 @@ public class TransacaoInvestimentoRendaFixa extends TransacaoInvestimento {
         this.indexador = indexador;
         this.enumTipoRendaFixa = enumTipoRendaFixa;
 
-        if (dataVencimento.isBefore(LocalDateTime.now())) throw new DataVencimentoException();
+        if (dataVencimento == null) throw new DataVencimentoException();
         this.dataVencimento = dataVencimento;
         if (taxa <= 0) throw new TaxaTituloInvalidaException();
         this.taxa = taxa;

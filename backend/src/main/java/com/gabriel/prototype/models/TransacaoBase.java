@@ -26,9 +26,9 @@ public abstract class TransacaoBase {
         this.enumTipoTransacao = enumTipoTransacao;
         if (usuarioTransacao == null) throw new UsuarioCriadorException();
         this.usuarioTransacao = usuarioTransacao;
-        if (dataTransacao.isAfter(LocalDateTime.now())) throw new DataTransacaoException();
+        if (dataTransacao == null || dataTransacao.isAfter(LocalDateTime.now())) throw new DataTransacaoException();
         this.dataTransacao = dataTransacao;
-        if (valorTransacao.compareTo(BigDecimal.ZERO) <= 0) throw new ValorTransacaoException();
+        if (valorTransacao == null || valorTransacao.compareTo(BigDecimal.ZERO) <= 0) throw new ValorTransacaoException();
         this.valorTransacao = valorTransacao;
     }
 

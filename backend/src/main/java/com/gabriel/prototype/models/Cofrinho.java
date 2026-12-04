@@ -56,10 +56,10 @@ public class Cofrinho {
         private boolean hasAutoDeposito      = false;
         private BigDecimal valorAutoDeposito = BigDecimal.ZERO;
 
-        public Builder(String nome,
+        public Builder(Long id, String nome,
                        LocalDateTime dataCriacao,Usuario usuarioCriador)
         {
-            this.id = null;
+            this.id = id;
             this.nome = nome;
             this.dataCriacao = dataCriacao;
             this.usuarioCriador = usuarioCriador;

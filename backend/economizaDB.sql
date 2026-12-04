@@ -257,10 +257,7 @@ CREATE TABLE tb_transacao_movimentacao (
         FOREIGN KEY (id_categoria)
         REFERENCES tb_categoria(id_categoria)
         ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-
-    CONSTRAINT ck_transacao_movimentacao_descricao_vazia
-        CHECK (descricao IS NULL OR LENGTH(TRIM(descricao)) > 0)
+        ON UPDATE CASCADE
 );
 
 CREATE TABLE tb_transacao_investimento (
@@ -318,7 +315,7 @@ CREATE TABLE tb_investimento_renda_fixa (
     nome_titulo                VARCHAR(100) NOT NULL,
     indexador                  enum_indexador NOT NULL,
     taxa                       NUMERIC(5,2) NOT NULL,
-    vencimento                 DATE NOT NULL,
+    vencimento                 TIMESTAMP NOT NULL,
 
     CONSTRAINT pk_investimento_renda_fixa
         PRIMARY KEY (id_investimento_renda_fixa),

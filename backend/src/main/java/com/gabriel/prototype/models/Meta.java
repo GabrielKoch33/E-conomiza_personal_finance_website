@@ -10,8 +10,8 @@ public class Meta {
     private final BigDecimal valorAlvo;
     private final Cofrinho   cofrinho;
 
-    public Meta (BigDecimal valorAlvo, Cofrinho cofrinho) {
-        this.id = null;
+    public Meta (Long id, BigDecimal valorAlvo, Cofrinho cofrinho) {
+        this.id = id;
         if (valorAlvo.compareTo(BigDecimal.ZERO) <= 0) throw new ValorAlvoInvalidoException();
         this.valorAlvo = valorAlvo;
         if (cofrinho == null) throw new CofrinhoInexistenteException();
