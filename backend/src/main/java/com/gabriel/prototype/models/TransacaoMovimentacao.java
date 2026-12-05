@@ -24,7 +24,7 @@ public class TransacaoMovimentacao extends TransacaoBase {
         if (categoriaMovimentacao == null) throw new CategoriaInvalidaException();
         this.categoriaMovimentacao = categoriaMovimentacao;
         this.enumMeioDePagamento = enumMeioDePagamento;
-        this.descricao = descricao.trim();
+        this.descricao = descricao;
     }
 
     public Long getIdTransacaoMovimentacao() {

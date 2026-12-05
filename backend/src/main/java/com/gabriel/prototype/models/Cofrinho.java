@@ -65,12 +65,17 @@ public class Cofrinho {
             this.usuarioCriador = usuarioCriador;
         }
 
-        public Builder hasAutoDeposito() {
-            this.hasAutoDeposito = true;
-            return this;
+        private void hasAutoDeposito(boolean isAtivo) {
+            this.hasAutoDeposito = isAtivo;
         }
 
         public Builder valorAutoDeposito(BigDecimal valor) {
+            if (valor.compareTo(BigDecimal.ZERO) == 0) {
+                this.hasAutoDeposito(false);
+                this.valorAutoDeposito = valor;
+                return this;
+            }
+            this.hasAutoDeposito(true);
             this.valorAutoDeposito = valor;
             return this;
         }
@@ -80,7 +85,7 @@ public class Cofrinho {
 
             if (this.dataCriacao == null || this.dataCriacao.isAfter(LocalDateTime.now())) throw new DataCriacaoException();
 
-            if (this.hasAutoDeposito && this.valorAutoDeposito.compareTo(BigDecimal.ZERO) <= 0) throw new ValorAutoDepositoException();
+            if ( this.valorAutoDeposito == null || (this.hasAutoDeposito && this.valorAutoDeposito.compareTo(BigDecimal.ZERO) < 0)) throw new ValorAutoDepositoException();
 
             if (this.usuarioCriador == null) throw new UsuarioCriadorInvalidoException();
 

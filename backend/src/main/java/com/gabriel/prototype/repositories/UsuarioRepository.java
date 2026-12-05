@@ -9,8 +9,9 @@ import java.util.*;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
+import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
-public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
+public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository, RowMapper<Usuario> {
     public enum Colunas {
         ID("id_usuario"),
         NOME("nome"),
@@ -31,6 +32,16 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
     public UsuarioRepository() {
         super("tb_usuario");
+    }
+
+    @Override
+    public Usuario resultSetMapper(ResultSet rs) throws SQLException{
+        return new Usuario(
+                    rs.getLong(1),
+                    rs.getString(2),
+                    rs.getString(3),
+                    rs.getString(4)
+                   );
     }
 
     @Override
@@ -69,43 +80,30 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
     @Override
     public int deleteById(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        return 1;
+        return super.delete(conn, this.tabela, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
     public int deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        return 1;
+        return super.delete(conn, this.tabela, Colunas.USERNAME.getColuna(), usuario.getId());
     }
 
     @Override
     public Optional<Usuario> findById(Connection conn, Usuario usuario) throws IllegalArgumentException,  DataAccessException{
-        return Optional.of(new Usuario(null, null, null, null));
+        List<String> colunas = List.of(
+                Colunas.NOME.getColuna(),     usuario.getNome(),
+                Colunas.USERNAME.getColuna(), usuario.getUsername()
+        );
+        return findBy(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
     public Optional<Usuario> findByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
-        String sql  = "SELECT id_usuario, nome, username, senha"+
-                      "  FROM tb_usuario"+
-                      " WHERE username = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, usuario.getUsername());
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Usuario resultQuery = new Usuario(
-                            rs.getLong(Colunas.ID.getColuna()),
-                            rs.getString(Colunas.NOME.getColuna()),
-                            rs.getString(Colunas.USERNAME.getColuna()),
-                            rs.getString(Colunas.SENHA.getColuna())
-                    );
-                    return Optional.of(resultQuery);
-                }
-                return Optional.empty();
-            }
-        }
-        catch (SQLException e) {
-            throw new DataAccessException(e);
-        }
+        List<String> colunas = List.of(
+                Colunas.ID.getColuna(),
+                Colunas.NOME.getColuna(),
+                Colunas.USERNAME.getColuna()
+        );
+        return findBy(conn, this.tabela, colunas, Colunas.USERNAME.getColuna(), usuario.getUsername());
     }
 }

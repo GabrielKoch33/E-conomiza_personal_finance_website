@@ -259,7 +259,7 @@ CREATE TABLE tb_transacao_movimentacao (
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
 
-    CHECK (LENGTH(TRIM(descricao)) > 0)
+    CHECK (descricao IS NULL OR LENGTH(TRIM(descricao)) > 0)
 );
 
 CREATE TABLE tb_transacao_investimento (

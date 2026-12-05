@@ -1,6 +1,7 @@
 package com.gabriel.prototype.models;
 
 import com.gabriel.prototype.exceptions.categoria.*;
+import com.gabriel.prototype.exceptions.transacao.UsuarioCriadorException;
 
 public class Categoria {
     private final Long id;
@@ -13,6 +14,7 @@ public class Categoria {
         this.isPadrao = padrao;
         if (nome == null || nome.isBlank()) throw new NomeCategoriaVazioException();
         this.nome = nome;
+        if ((padrao && usuarioCriador != null) || (!padrao && usuarioCriador == null)) throw new UsuarioCriadorException();
         this.usuarioCriador = usuarioCriador;
     }
 

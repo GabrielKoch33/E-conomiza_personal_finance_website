@@ -1,22 +1,22 @@
 package com.gabriel.prototype.repositories;
 
 import com.gabriel.prototype.exceptions.DataAccessException;
-import com.gabriel.prototype.models.Usuario;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public abstract class RepositorySupport {
+public abstract class RepositorySupport<T> {
     protected final String tabela;
 
     protected RepositorySupport (String tabela) {
         this.tabela = tabela;
     }
+
+    protected abstract T resultSetMapper(ResultSet rs) throws SQLException;
 
     /**
      * @param tabela nome da tabela que os dados serão inseridos;
@@ -25,10 +25,11 @@ public abstract class RepositorySupport {
      * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
      * @return Long id gerado pelo banco;
      **/
-    protected Long save(Connection conn,
-                        String tabela,
-                        LinkedHashMap<String,Object> colunas) throws IllegalArgumentException, DataAccessException
-    {
+    protected Long save(
+            Connection conn,
+            String tabela,
+            LinkedHashMap<String,Object> colunas
+    ) throws IllegalArgumentException, DataAccessException {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
         String insertColunas = String.join(", ", colunas.keySet());
@@ -59,18 +60,19 @@ public abstract class RepositorySupport {
     }
 
     /**
+     * @param conn
      * @param tabela nome da tabela que os dados serão inseridos;
      * @param colunas String - Coluna; Object - Valor;
      * @param valor id do usuário que será atualizado;
-     * @param conn
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected int update(Connection conn,
-                         String tabela,
-                         LinkedHashMap<String, Object> colunas,
-                         String coluna,
-                         Object valor) throws IllegalArgumentException, DataAccessException
-    {
+    protected int update(
+            Connection conn,
+            String tabela,
+            LinkedHashMap<String, Object> colunas,
+            String coluna,
+            Object valor
+    ) throws IllegalArgumentException, DataAccessException {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
         String placeHoldersUpdate = colunas.keySet().stream()
@@ -105,15 +107,16 @@ public abstract class RepositorySupport {
     /**
      * @param conn conexão aberta pelo service;
      * @param tabela nome da tabela que os dados serão inseridos;
-     * @param valor valor usado como parâmetro do where;
      * @param coluna coluna usada como condição
+     * @param valor valor usado como parâmetro do where;
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected int delete(Connection conn,
-                         String tabela,
-                         String coluna,
-                         Object valor) throws DataAccessException
-    {
+    protected int delete(
+            Connection conn,
+            String tabela,
+            String coluna,
+            Object valor
+    ) throws DataAccessException {
         String sql = "DELETE FROM "+tabela+
                           " WHERE "+coluna+" = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql))
@@ -125,6 +128,41 @@ public abstract class RepositorySupport {
         }
     }
 
-    //implementar por último
-    //protected abstract Optional<Usuario> findById(Connection conn, Usuario usuario) throws DataAccessException;
+    /**
+     * @param conn conexão aberta pelo banco
+     * @param tabela tabela a ser usada no FROM
+     * @param colunas colunas a serem buscadas no SELECT
+     * @param coluna coluna usada como condição no WHERE
+     * @param valor valor usado como parâmetro do WHERE
+     * **/
+    protected Optional<T> findBy(
+            Connection conn,
+            String tabela,
+            List<String> colunas,
+            String coluna,
+            Object valor
+    ) throws DataAccessException {
+        String placeHoldersSelect = String.join(", ", colunas);
+        String sql = "SELECT "+placeHoldersSelect+
+                      " FROM "+tabela+
+                     " WHERE "+coluna+" = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, valor);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(resultSetMapper(rs));
+                }
+                return Optional.empty();
+            }
+        }
+        catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
+    }
+
+    protected List<T> listAll() {
+        return List.of();
+    }
 }
