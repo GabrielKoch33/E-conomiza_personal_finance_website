@@ -257,7 +257,9 @@ CREATE TABLE tb_transacao_movimentacao (
         FOREIGN KEY (id_categoria)
         REFERENCES tb_categoria(id_categoria)
         ON DELETE RESTRICT
-        ON UPDATE CASCADE
+        ON UPDATE CASCADE,
+
+    CHECK (LENGTH(TRIM(descricao)) > 0)
 );
 
 CREATE TABLE tb_transacao_investimento (

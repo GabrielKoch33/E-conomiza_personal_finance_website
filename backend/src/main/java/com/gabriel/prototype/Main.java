@@ -1,5 +1,7 @@
 package com.gabriel.prototype;
 
+import com.gabriel.prototype.models.Usuario;
+
 /**
  * Presentation para menus e leitura/formatação de inputs
  * Services para validação de campos obrigatórios e regras de negócio envolvendo estados de objetos
@@ -11,9 +13,8 @@ package com.gabriel.prototype;
  * Exceptions representa exceções personalizadas
  * **/
 public class Main {
+    public static Usuario usuarioLogado;
     public static void main(String[] args) {
-        // TODO: Criar hierarquia de exceções afim de facilitar o tratamento das mesmas. Principalmente em Investimentos.
-        // TODO: Finalizar a parte de Models (throw, throws)
-        // TODO: Fazer repository
+        // Ao iniciar pela primeira vez, o usuário é criado e é acessível por todo o sistema
     }
 }

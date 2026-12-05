@@ -11,7 +11,7 @@ import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 
 public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository {
-    public enum ColunasUsuario {
+    public enum Colunas {
         ID("id_usuario"),
         NOME("nome"),
         USERNAME("username"),
@@ -19,7 +19,7 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
         private final String coluna;
 
-        ColunasUsuario(String coluna) {
+        Colunas(String coluna) {
             this.coluna = coluna;
         }
 
@@ -30,47 +30,51 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
 
     public UsuarioRepository() {
-        super(ColunasUsuario.ID.getColuna());
+        super("tb_usuario");
     }
 
     @Override
-    public void save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+    public Long save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
-        colunas.put(ColunasUsuario.NOME.getColuna(),     usuario.getNome());
-        colunas.put(ColunasUsuario.USERNAME.getColuna(), usuario.getUsername());
-        colunas.put(ColunasUsuario.SENHA.getColuna(),    usuario.getSenhaHash());
+        colunas.put(Colunas.NOME.getColuna(),     usuario.getNome());
+        colunas.put(Colunas.USERNAME.getColuna(), usuario.getUsername());
+        colunas.put(Colunas.SENHA.getColuna(),    usuario.getSenhaHash());
 
-        super.save(conn, this.tabela, colunas);
+        return super.save(conn, this.tabela, colunas);
     }
 
     @Override
-    public void updateSenha(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+    public int updateSenha(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
-        colunas.put(ColunasUsuario.SENHA.getColuna(), usuario.getSenhaHash());
+        colunas.put(Colunas.SENHA.getColuna(), usuario.getSenhaHash());
 
-        super.update(conn, this.tabela, colunas, usuario.getId());
+        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
-    public void updateNome(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+    public int updateNome(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
-        colunas.put(ColunasUsuario.NOME.getColuna(), usuario.getNome());
+        colunas.put(Colunas.NOME.getColuna(), usuario.getNome());
 
-        super.update(conn, this.tabela, colunas, usuario.getId());
+        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
+
     @Override
-    public void updateUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+    public int updateUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
-        colunas.put(ColunasUsuario.USERNAME.getColuna(), usuario.getUsername());
-        super.update(conn, this.tabela, colunas, usuario.getId());
+        colunas.put(Colunas.USERNAME.getColuna(), usuario.getUsername());
+
+        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
-    public void deleteById(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+    public int deleteById(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+        return 1;
     }
 
     @Override
-    public void deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+    public int deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+        return 1;
     }
 
     @Override
@@ -80,9 +84,9 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
     @Override
     public Optional<Usuario> findByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
-        String sql  = "SELECT id_usuario, nome, username, senha" +
-                      "  FROM tb_usuarios"+
-                      " WHERE username = (?)";
+        String sql  = "SELECT id_usuario, nome, username, senha"+
+                      "  FROM tb_usuario"+
+                      " WHERE username = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, usuario.getUsername());
@@ -90,10 +94,10 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Usuario resultQuery = new Usuario(
-                            rs.getLong(ColunasUsuario.ID.getColuna()),
-                            rs.getString(ColunasUsuario.NOME.getColuna()),
-                            rs.getString(ColunasUsuario.USERNAME.getColuna()),
-                            rs.getString(ColunasUsuario.SENHA.getColuna())
+                            rs.getLong(Colunas.ID.getColuna()),
+                            rs.getString(Colunas.NOME.getColuna()),
+                            rs.getString(Colunas.USERNAME.getColuna()),
+                            rs.getString(Colunas.SENHA.getColuna())
                     );
                     return Optional.of(resultQuery);
                 }

@@ -11,11 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * TODO:
- * criar de forma sequencial (SEM PULAR DE GALHO EM GALHO) os DML dessa classe
- * depois eu avanço para as específicas.
- * **/
 public abstract class RepositorySupport {
     protected final String tabela;
 
@@ -28,8 +23,9 @@ public abstract class RepositorySupport {
      * @param colunas String representa as colunas; Object, o seu respectivo valor;
      * @throws IllegalArgumentException caso não venha nenhuma coluna;
      * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
+     * @return Long id gerado pelo banco;
      **/
-    protected void save(Connection conn,
+    protected Long save(Connection conn,
                         String tabela,
                         LinkedHashMap<String,Object> colunas) throws IllegalArgumentException, DataAccessException
     {
@@ -55,6 +51,7 @@ public abstract class RepositorySupport {
                 ps.setObject(i, valor);
             }
             ps.executeUpdate();
+            return (long) 10; // REMOVER DEPOIS
 
         } catch (SQLException e) {
             throw new DataAccessException(e);
@@ -64,14 +61,15 @@ public abstract class RepositorySupport {
     /**
      * @param tabela nome da tabela que os dados serão inseridos;
      * @param colunas String - Coluna; Object - Valor;
-     * @param idUsuario id do usuário que será atualizado;
+     * @param valor id do usuário que será atualizado;
+     * @param conn
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected void update(Connection conn,
-                          String tabela,
-                          LinkedHashMap<String, Object> colunas,
-                          String colunaId,
-                          Long idUsuario) throws IllegalArgumentException, DataAccessException
+    protected int update(Connection conn,
+                         String tabela,
+                         LinkedHashMap<String, Object> colunas,
+                         String coluna,
+                         Object valor) throws IllegalArgumentException, DataAccessException
     {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
 
@@ -81,22 +79,23 @@ public abstract class RepositorySupport {
 
         String sql = "UPDATE "+tabela+
                        " SET "+placeHoldersUpdate+
-                     " WHERE "+colunaId+" = ?";
+                     " WHERE "+coluna+" = ?";
 
         try (PreparedStatement ps = conn.prepareStatement(sql))
         {
             int i = 0;
-            for (Object valor : colunas.values()) {
+            for (Object valorUpdate : colunas.values()) {
                 i++;
-                // <?> wildcard, aprender mais sobre isso e métodos de enums
-                if (valor instanceof Enum<?> e) {
+                if (valorUpdate instanceof Enum<?> e) {
                     ps.setObject(i, e.name(), Types.OTHER);
                     continue;
                 }
-                ps.setObject(i, valor);
+                ps.setObject(i, valorUpdate);
             }
+            ps.setObject(i+1, valor); // seta o id no WHERE
 
-            ps.executeUpdate();
+            return ps.executeUpdate();
+
         } catch (SQLException e) {
             throw new DataAccessException(e);
         }
@@ -104,17 +103,28 @@ public abstract class RepositorySupport {
 
 
     /**
+     * @param conn conexão aberta pelo service;
      * @param tabela nome da tabela que os dados serão inseridos;
-     * @param idUsuario id do usuário que será deletado;
+     * @param valor valor usado como parâmetro do where;
+     * @param coluna coluna usada como condição
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
-    protected void delete(Connection conn,
-                          String tabela,
-                          Long idUsuario) throws DataAccessException
+    protected int delete(Connection conn,
+                         String tabela,
+                         String coluna,
+                         Object valor) throws DataAccessException
     {
-
+        String sql = "DELETE FROM "+tabela+
+                          " WHERE "+coluna+" = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql))
+        {
+            ps.setObject(1, valor);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
     }
 
     //implementar por último
-    protected abstract Optional<Usuario> findById(Connection conn, Usuario usuario) throws DataAccessException;
+    //protected abstract Optional<Usuario> findById(Connection conn, Usuario usuario) throws DataAccessException;
 }
