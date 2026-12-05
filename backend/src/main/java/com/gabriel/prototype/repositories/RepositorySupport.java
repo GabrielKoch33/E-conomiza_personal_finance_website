@@ -3,7 +3,6 @@ package com.gabriel.prototype.repositories;
 import com.gabriel.prototype.exceptions.DataAccessException;
 
 import java.sql.*;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -23,9 +22,9 @@ public abstract class RepositorySupport<T> {
      * @param colunas String representa as colunas; Object, o seu respectivo valor;
      * @throws IllegalArgumentException caso não venha nenhuma coluna;
      * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
-     * @return Long id gerado pelo banco;
+     * @return int revela se houve inserção de registros;
      **/
-    protected Long save(
+    protected int save(
             Connection conn,
             String tabela,
             LinkedHashMap<String,Object> colunas
@@ -40,7 +39,6 @@ public abstract class RepositorySupport<T> {
         String sql = "INSERT INTO " + tabela + "(" + insertColunas + ")" +
                          " VALUES ("+placeholders+")";
 
-        // <?> wildcard, aprender mais sobre isso e métodos de enums
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 0;
             for (Object valor : colunas.values()) {
@@ -51,8 +49,7 @@ public abstract class RepositorySupport<T> {
                 }
                 ps.setObject(i, valor);
             }
-            ps.executeUpdate();
-            return (long) 10; // REMOVER DEPOIS
+            return ps.executeUpdate();
 
         } catch (SQLException e) {
             throw new DataAccessException(e);
@@ -60,9 +57,10 @@ public abstract class RepositorySupport<T> {
     }
 
     /**
-     * @param conn
+     * @param conn conexão com banco de dados;
      * @param tabela nome da tabela que os dados serão inseridos;
      * @param colunas String - Coluna; Object - Valor;
+     * @param coluna coluna usada como condição
      * @param valor id do usuário que será atualizado;
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
@@ -102,7 +100,6 @@ public abstract class RepositorySupport<T> {
             throw new DataAccessException(e);
         }
     }
-
 
     /**
      * @param conn conexão aberta pelo service;
@@ -162,6 +159,11 @@ public abstract class RepositorySupport<T> {
         }
     }
 
+    /**
+     * Como muitas tabelas existem apenas via JOINS, findAll fica como método
+     * a ser sobrescrito pelas subclasses,
+     * Não é abstract, pois Usuário não utiliza desse método.
+     * **/
     protected List<T> listAll() {
         return List.of();
     }

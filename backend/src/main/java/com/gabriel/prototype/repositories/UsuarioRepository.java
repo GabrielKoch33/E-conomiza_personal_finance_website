@@ -11,7 +11,7 @@ import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
-public class UsuarioRepository extends RepositorySupport implements IUsuarioRepository, RowMapper<Usuario> {
+public class UsuarioRepository extends RepositorySupport<Usuario> implements IUsuarioRepository, RowMapper<Usuario> {
     public enum Colunas {
         ID("id_usuario"),
         NOME("nome"),
@@ -29,7 +29,6 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
         }
     }
 
-
     public UsuarioRepository() {
         super("tb_usuario");
     }
@@ -45,7 +44,7 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
     }
 
     @Override
-    public Long save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
+    public int save(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
         colunas.put(Colunas.NOME.getColuna(),     usuario.getNome());
         colunas.put(Colunas.USERNAME.getColuna(), usuario.getUsername());
@@ -90,19 +89,22 @@ public class UsuarioRepository extends RepositorySupport implements IUsuarioRepo
 
     @Override
     public Optional<Usuario> findById(Connection conn, Usuario usuario) throws IllegalArgumentException,  DataAccessException{
-        List<String> colunas = List.of(
-                Colunas.NOME.getColuna(),     usuario.getNome(),
-                Colunas.USERNAME.getColuna(), usuario.getUsername()
+        var colunas = List.of(
+                Colunas.ID.getColuna(),
+                Colunas.NOME.getColuna(),
+                Colunas.USERNAME.getColuna(),
+                Colunas.SENHA.getColuna()
         );
         return findBy(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
     public Optional<Usuario> findByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
-        List<String> colunas = List.of(
+        var colunas = List.of(
                 Colunas.ID.getColuna(),
                 Colunas.NOME.getColuna(),
-                Colunas.USERNAME.getColuna()
+                Colunas.USERNAME.getColuna(),
+                Colunas.SENHA.getColuna()
         );
         return findBy(conn, this.tabela, colunas, Colunas.USERNAME.getColuna(), usuario.getUsername());
     }

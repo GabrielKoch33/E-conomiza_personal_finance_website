@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface IUsuarioRepository {
 
     /** A classe não pode lançar exceções checadas que não estejam na interface **/
-    Long save(Connection conn, Usuario usuario) throws DataAccessException;
+    int save(Connection conn, Usuario usuario) throws DataAccessException;
 
     int updateSenha(Connection conn, Usuario usuario) throws DataAccessException;
 
