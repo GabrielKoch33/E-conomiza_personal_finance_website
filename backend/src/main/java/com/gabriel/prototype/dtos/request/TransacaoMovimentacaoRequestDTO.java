@@ -7,11 +7,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record TransacaoMovimentacaoRequestDTO(
-        EnumTipoOperacao tipoOperacao,
-        LocalDateTime dataTransacao,
         BigDecimal valorTransacao,
+        String descricao,
+        LocalDateTime dataTransacao,
         Long idCategoria,
-        EnumMeioDePagamento meioDePagamento,
-        String descricao
+        EnumTipoOperacao tipoOperacao,
+        EnumMeioDePagamento meioDePagamento
 ) {
 }

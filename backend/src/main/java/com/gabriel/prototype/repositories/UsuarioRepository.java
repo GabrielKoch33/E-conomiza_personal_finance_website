@@ -36,10 +36,10 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
     @Override
     public Usuario resultSetMapper(ResultSet rs) throws SQLException{
         return new Usuario(
-                    rs.getLong(1),
-                    rs.getString(2),
-                    rs.getString(3),
-                    rs.getString(4)
+                    rs.getLong(Colunas.ID.getColuna()),
+                    rs.getString(Colunas.NOME.getColuna()),
+                    rs.getString(Colunas.USERNAME.getColuna()),
+                    rs.getString(Colunas.SENHA.getColuna())
                    );
     }
 
@@ -84,7 +84,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
 
     @Override
     public int deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        return super.delete(conn, this.tabela, Colunas.USERNAME.getColuna(), usuario.getId());
+        return super.delete(conn, this.tabela, Colunas.USERNAME.getColuna(), usuario.getUsername());
     }
 
     @Override

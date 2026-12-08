@@ -11,7 +11,7 @@ public class Usuario {
     public Usuario (Long id, String nome, String username, String senha) {
         this.id = id;
         if (nome == null || nome.isBlank()) throw new NomeUsuarioInvalidoException();
-        this.nome = nome ;
+        this.nome = nome;
         if (username == null || username.isBlank() || username.length() > 30) throw new UsernameInvalidoException();
         this.username = username;
         if (senha == null || senha.isBlank() || senha.length() < 6) throw new SenhaFracaException();

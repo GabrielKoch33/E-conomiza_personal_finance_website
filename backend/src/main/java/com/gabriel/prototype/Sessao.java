@@ -1,20 +1,17 @@
 package com.gabriel.prototype;
 
-import com.gabriel.prototype.dtos.response.UsuarioDadosResponseDTO;
 import com.gabriel.prototype.models.Usuario;
+import lombok.Getter;
 
 /**
  * Variável que pode ser acessada em qualquer parte do código, de prefêrencia no Service;
  * Guarda de forma atualizada o usuário atualmente ativo
  * **/
 public class Sessao {
-    private static UsuarioDadosResponseDTO usuarioLogado;
+    @Getter
+    private static Usuario usuarioLogado;
 
-    public void setupUsuarioLogado() {
-
-    }
-
-    public UsuarioDadosResponseDTO getUsuarioLogado() {
-        return usuarioLogado;
+    public static void setupUsuarioLogado(Usuario user) {
+        usuarioLogado = user;
     }
 }
