@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Optional;
 
-public class CategoriaRepository extends RepositorySupport implements ICategoriaRepository, RowMapper<Categoria> {
+public class CategoriaRepository extends RepositorySupport<Categoria> implements ICategoriaRepository, RowMapper<Categoria> {
     public enum Colunas {
         ID("id_categoria"),
         NOME("nome"),
