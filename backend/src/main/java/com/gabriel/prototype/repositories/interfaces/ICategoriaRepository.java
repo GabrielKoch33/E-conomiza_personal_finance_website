@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface ICategoriaRepository {
 
-    Long save(Connection conn, Categoria categoria) throws DataAccessException;
+    int save(Connection conn, Categoria categoria) throws DataAccessException;
 
-    int update(Connection conn, Categoria categoria) throws DataAccessException;
+    int updateNome(Connection conn, Categoria categoria) throws DataAccessException;
 
     int deleteById(Connection conn, Categoria categoria) throws DataAccessException;
 

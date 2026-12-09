@@ -26,7 +26,7 @@ public class Categoria {
         return this.nome;
     }
 
-    public boolean isPadrao() {
+    public boolean getIsPadrao() {
         return this.isPadrao;
     }
 

@@ -15,10 +15,9 @@ public abstract class RepositorySupport<T> {
         this.tabela = tabela;
     }
 
-    protected abstract T resultSetMapper(ResultSet rs) throws SQLException;
+    protected abstract T rowMapper(ResultSet rs) throws SQLException;
 
     /**
-     * @param tabela nome da tabela que os dados serão inseridos;
      * @param colunas String representa as colunas; Object, o seu respectivo valor;
      * @throws IllegalArgumentException caso não venha nenhuma coluna;
      * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
@@ -26,7 +25,6 @@ public abstract class RepositorySupport<T> {
      **/
     protected int save(
             Connection conn,
-            String tabela,
             LinkedHashMap<String,Object> colunas
     ) throws IllegalArgumentException, DataAccessException {
         if (colunas.isEmpty()) throw new IllegalArgumentException();
@@ -36,7 +34,7 @@ public abstract class RepositorySupport<T> {
         String placeholders = "?, ".repeat(colunas.size());
         placeholders = placeholders.substring(0, placeholders.length()-2);
 
-        String sql = "INSERT INTO " + tabela + "(" + insertColunas + ")" +
+        String sql = "INSERT INTO " + this.tabela + "(" + insertColunas + ")" +
                          " VALUES ("+placeholders+")";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -58,7 +56,6 @@ public abstract class RepositorySupport<T> {
 
     /**
      * @param conn conexão com banco de dados;
-     * @param tabela nome da tabela que os dados serão inseridos;
      * @param colunas String - Coluna; Object - Valor;
      * @param coluna coluna usada como condição
      * @param valor id do usuário que será atualizado;
@@ -66,7 +63,6 @@ public abstract class RepositorySupport<T> {
      **/
     protected int update(
             Connection conn,
-            String tabela,
             LinkedHashMap<String, Object> colunas,
             String coluna,
             Object valor
@@ -77,7 +73,7 @@ public abstract class RepositorySupport<T> {
                                                .map(c -> c + " = ?")
                                                .collect(Collectors.joining(", "));
 
-        String sql = "UPDATE "+tabela+
+        String sql = "UPDATE "+this.tabela+
                        " SET "+placeHoldersUpdate+
                      " WHERE "+coluna+" = ?";
 
@@ -103,18 +99,16 @@ public abstract class RepositorySupport<T> {
 
     /**
      * @param conn conexão aberta pelo service;
-     * @param tabela nome da tabela que os dados serão inseridos;
      * @param coluna coluna usada como condição
      * @param valor valor usado como parâmetro do where;
      * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
      **/
     protected int delete(
             Connection conn,
-            String tabela,
             String coluna,
             Object valor
     ) throws DataAccessException {
-        String sql = "DELETE FROM "+tabela+
+        String sql = "DELETE FROM "+this.tabela+
                           " WHERE "+coluna+" = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql))
         {
@@ -127,21 +121,19 @@ public abstract class RepositorySupport<T> {
 
     /**
      * @param conn conexão aberta pelo banco
-     * @param tabela tabela a ser usada no FROM
      * @param colunas colunas a serem buscadas no SELECT
      * @param coluna coluna usada como condição no WHERE
      * @param valor valor usado como parâmetro do WHERE
      * **/
     protected Optional<T> findBy(
             Connection conn,
-            String tabela,
             List<String> colunas,
             String coluna,
             Object valor
     ) throws DataAccessException {
         String placeHoldersSelect = String.join(", ", colunas);
         String sql = "SELECT "+placeHoldersSelect+
-                      " FROM "+tabela+
+                      " FROM "+this.tabela+
                      " WHERE "+coluna+" = ?";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -149,7 +141,7 @@ public abstract class RepositorySupport<T> {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(resultSetMapper(rs));
+                    return Optional.of(rowMapper(rs));
                 }
                 return Optional.empty();
             }
@@ -160,7 +152,7 @@ public abstract class RepositorySupport<T> {
     }
 
     /**
-     * Como muitas tabelas existem apenas via JOINS, findAll fica como método
+     * Como muitas this.tabelas existem apenas via JOINS, findAll fica como método
      * a ser sobrescrito pelas subclasses,
      * Não é abstract, pois Usuário não utiliza desse método.
      * **/

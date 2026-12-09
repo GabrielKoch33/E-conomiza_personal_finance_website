@@ -1,7 +1,6 @@
 package com.gabriel.prototype.repositories;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
@@ -34,7 +33,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
     }
 
     @Override
-    public Usuario resultSetMapper(ResultSet rs) throws SQLException{
+    public Usuario rowMapper(ResultSet rs) throws SQLException{
         return new Usuario(
                     rs.getLong(Colunas.ID.getColuna()),
                     rs.getString(Colunas.NOME.getColuna()),
@@ -50,7 +49,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
         colunas.put(Colunas.USERNAME.getColuna(), usuario.getUsername());
         colunas.put(Colunas.SENHA.getColuna(),    usuario.getSenhaHash());
 
-        return super.save(conn, this.tabela, colunas);
+        return super.save(conn, colunas);
     }
 
     @Override
@@ -58,7 +57,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
         colunas.put(Colunas.SENHA.getColuna(), usuario.getSenhaHash());
 
-        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
+        return super.update(conn, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
@@ -66,7 +65,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
         colunas.put(Colunas.NOME.getColuna(), usuario.getNome());
 
-        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
+        return super.update(conn, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
@@ -74,17 +73,17 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
         LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
         colunas.put(Colunas.USERNAME.getColuna(), usuario.getUsername());
 
-        return super.update(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
+        return super.update(conn, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
     public int deleteById(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        return super.delete(conn, this.tabela, Colunas.ID.getColuna(), usuario.getId());
+        return super.delete(conn, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
     public int deleteByUsername(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException{
-        return super.delete(conn, this.tabela, Colunas.USERNAME.getColuna(), usuario.getUsername());
+        return super.delete(conn, Colunas.USERNAME.getColuna(), usuario.getUsername());
     }
 
     @Override
@@ -95,7 +94,7 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
                 Colunas.USERNAME.getColuna(),
                 Colunas.SENHA.getColuna()
         );
-        return findBy(conn, this.tabela, colunas, Colunas.ID.getColuna(), usuario.getId());
+        return findBy(conn, colunas, Colunas.ID.getColuna(), usuario.getId());
     }
 
     @Override
@@ -106,6 +105,6 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
                 Colunas.USERNAME.getColuna(),
                 Colunas.SENHA.getColuna()
         );
-        return findBy(conn, this.tabela, colunas, Colunas.USERNAME.getColuna(), usuario.getUsername());
+        return findBy(conn, colunas, Colunas.USERNAME.getColuna(), usuario.getUsername());
     }
 }
