@@ -10,19 +10,13 @@ import java.util.Optional;
 public interface IUsuarioRepository {
 
     /** A classe não pode lançar exceções checadas que não estejam na interface **/
-    int save(Connection conn, Usuario usuario) throws DataAccessException;
+    Usuario save(Connection conn, Usuario usuario) throws DataAccessException;
 
-    int updateSenha(Connection conn, Usuario usuario) throws DataAccessException;
+    int update(Connection conn, Usuario usuario) throws DataAccessException;
 
-    int updateNome(Connection conn, Usuario usuario) throws DataAccessException;
+    int deleteById(Connection conn, Long id) throws DataAccessException;
 
-    int updateUsername(Connection conn, Usuario usuario) throws DataAccessException;
+    Optional<Usuario> findByUsername(Connection conn, String username) throws DataAccessException;
 
-    int deleteByUsername(Connection conn, Usuario usuario) throws DataAccessException;
-
-    int deleteById(Connection conn, Usuario usuario) throws DataAccessException;
-
-    Optional<Usuario> findByUsername(Connection conn, Usuario usuario) throws DataAccessException;
-
-    Optional<Usuario> findById(Connection conn, Usuario usuario) throws DataAccessException;
+    Optional<Usuario> findById(Connection conn, Long id) throws DataAccessException;
 }

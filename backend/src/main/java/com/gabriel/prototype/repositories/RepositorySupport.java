@@ -8,47 +8,74 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public abstract class RepositorySupport<T> {
+public abstract class RepositorySupport<T, ID> {
     protected final String tabela;
+    protected final String primaryKey;
 
-    protected RepositorySupport (String tabela) {
+    protected RepositorySupport(String tabela, String primaryKey) {
         this.tabela = tabela;
+        this.primaryKey = primaryKey;
     }
 
     protected abstract T rowMapper(ResultSet rs) throws SQLException;
 
-    /**
-     * @param colunas String representa as colunas; Object, o seu respectivo valor;
-     * @throws IllegalArgumentException caso não venha nenhuma coluna;
-     * @throws  DataAccessException caso ocorra algum erro relacionado ao banco de dados
-     * @return int revela se houve inserção de registros;
-     **/
-    protected int save(
-            Connection conn,
-            LinkedHashMap<String,Object> colunas
-    ) throws IllegalArgumentException, DataAccessException {
-        if (colunas.isEmpty()) throw new IllegalArgumentException();
+    protected abstract LinkedHashMap<String, Object> objectMapper(T model);
 
-        String insertColunas = String.join(", ", colunas.keySet());
+    protected abstract ID extractId(T model);
 
-        String placeholders = "?, ".repeat(colunas.size());
-        placeholders = placeholders.substring(0, placeholders.length()-2);
+    public abstract Optional<T> findById(Connection conn, ID id) throws DataAccessException;
 
-        String sql = "INSERT INTO " + this.tabela + "(" + insertColunas + ")" +
-                         " VALUES ("+placeholders+")";
+    public List<T> listAll(Connection conn) throws DataAccessException {
+        return List.of();
+    }
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            int i = 0;
-            for (Object valor : colunas.values()) {
-                i++;
-                if (valor instanceof Enum<?> e) {
-                    ps.setObject(i, e.name(), Types.OTHER);
-                    continue;
-                }
+    private void preencherParametros(PreparedStatement ps, Iterable<Object> valores) throws SQLException {
+        int i = 0;
+        for (Object valor : valores) {
+            i++;
+            if (valor instanceof Enum<?> e) {
+                ps.setObject(i, e.name(), Types.OTHER);
+            } else {
                 ps.setObject(i, valor);
             }
-            return ps.executeUpdate();
+        }
+    }
 
+    /**
+     * @param conn conexão com o banco de dados;
+     * @param model entidade que será persistida;
+     * @throws IllegalArgumentException caso o model seja nulo ou não possua colunas;
+     * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados;
+     * @return entidade persistida retornada pelo banco;
+     **/
+    public T save(
+            Connection conn,
+            T model
+    ) throws DataAccessException {
+        if (model == null) throw new IllegalArgumentException("O model não pode ser nulo.");
+
+        LinkedHashMap<String, Object> colunas = objectMapper(model);
+        if (colunas == null || colunas.isEmpty()) {
+            throw new IllegalArgumentException("Nenhuma coluna mapeada para inserção.");
+        }
+
+        String insertColunas = String.join(", ", colunas.keySet());
+        String placeholders = colunas.keySet().stream()
+                                     .map(c -> "?")
+                                     .collect(Collectors.joining(", "));
+
+        String sql = "INSERT INTO " + this.tabela + " (" + insertColunas + ")" +
+                         " VALUES (" + placeholders + ")" +
+                      " RETURNING *";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            preencherParametros(ps, colunas.values());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rowMapper(rs);
+                }
+                throw new SQLException("Nenhum registro retornado após inserção em " + this.tabela);
+            }
         } catch (SQLException e) {
             throw new DataAccessException(e);
         }
@@ -56,42 +83,38 @@ public abstract class RepositorySupport<T> {
 
     /**
      * @param conn conexão com banco de dados;
-     * @param colunas String - Coluna; Object - Valor;
-     * @param coluna coluna usada como condição
-     * @param valor id do usuário que será atualizado;
-     * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
+     * @param model entidade com os dados atualizados e seu identificador;
+     * @throws IllegalArgumentException caso o model, o id ou as colunas sejam nulos/vazios;
+     * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados;
+     * @return quantidade de registros afetados;
      **/
-    protected int update(
+    public int update(
             Connection conn,
-            LinkedHashMap<String, Object> colunas,
-            String coluna,
-            Object valor
-    ) throws IllegalArgumentException, DataAccessException {
-        if (colunas.isEmpty()) throw new IllegalArgumentException();
+            T model
+    ) throws DataAccessException {
+        if (model == null) throw new IllegalArgumentException("O model não pode ser nulo.");
+
+        ID id = extractId(model);
+        if (id == null) throw new IllegalArgumentException("O ID não pode ser nulo para atualização.");
+
+        LinkedHashMap<String, Object> colunas = objectMapper(model);
+        if (colunas == null || colunas.isEmpty()) {
+            throw new IllegalArgumentException("Nenhuma coluna mapeada para atualização.");
+        }
 
         String placeHoldersUpdate = colunas.keySet().stream()
                                                .map(c -> c + " = ?")
                                                .collect(Collectors.joining(", "));
 
-        String sql = "UPDATE "+this.tabela+
-                       " SET "+placeHoldersUpdate+
-                     " WHERE "+coluna+" = ?";
+        String sql = "UPDATE " + this.tabela +
+                       " SET " + placeHoldersUpdate +
+                     " WHERE " + this.primaryKey + " = ?";
 
-        try (PreparedStatement ps = conn.prepareStatement(sql))
-        {
-            int i = 0;
-            for (Object valorUpdate : colunas.values()) {
-                i++;
-                if (valorUpdate instanceof Enum<?> e) {
-                    ps.setObject(i, e.name(), Types.OTHER);
-                    continue;
-                }
-                ps.setObject(i, valorUpdate);
-            }
-            ps.setObject(i+1, valor); // seta o id no WHERE
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            preencherParametros(ps, colunas.values());
+            ps.setObject(colunas.size() + 1, id);
 
             return ps.executeUpdate();
-
         } catch (SQLException e) {
             throw new DataAccessException(e);
         }
@@ -99,64 +122,24 @@ public abstract class RepositorySupport<T> {
 
     /**
      * @param conn conexão aberta pelo service;
-     * @param coluna coluna usada como condição
-     * @param valor valor usado como parâmetro do where;
-     * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados
+     * @param id identificador do registro que será removido;
+     * @throws IllegalArgumentException caso o id seja nulo;
+     * @throws DataAccessException caso ocorra algum erro relacionado ao banco de dados;
+     * @return quantidade de registros removidos;
      **/
-    protected int delete(
+    public int deleteById(
             Connection conn,
-            String coluna,
-            Object valor
+            ID id
     ) throws DataAccessException {
-        String sql = "DELETE FROM "+this.tabela+
-                          " WHERE "+coluna+" = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql))
-        {
-            ps.setObject(1, valor);
+        if (id == null) throw new IllegalArgumentException("O ID não pode ser nulo para exclusão.");
+
+        String sql = "DELETE FROM " + this.tabela +
+                         " WHERE " + this.primaryKey + " = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, id);
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new DataAccessException(e);
         }
-    }
-
-    /**
-     * @param conn conexão aberta pelo banco
-     * @param colunas colunas a serem buscadas no SELECT
-     * @param coluna coluna usada como condição no WHERE
-     * @param valor valor usado como parâmetro do WHERE
-     * **/
-    protected Optional<T> findBy(
-            Connection conn,
-            List<String> colunas,
-            String coluna,
-            Object valor
-    ) throws DataAccessException {
-        String placeHoldersSelect = String.join(", ", colunas);
-        String sql = "SELECT "+placeHoldersSelect+
-                      " FROM "+this.tabela+
-                     " WHERE "+coluna+" = ?";
-
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setObject(1, valor);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(rowMapper(rs));
-                }
-                return Optional.empty();
-            }
-        }
-        catch (SQLException e) {
-            throw new DataAccessException(e);
-        }
-    }
-
-    /**
-     * Como muitas this.tabelas existem apenas via JOINS, findAll fica como método
-     * a ser sobrescrito pelas subclasses,
-     * Não é abstract, pois Usuário não utiliza desse método.
-     * **/
-    protected List<T> listAll() {
-        return List.of();
     }
 }

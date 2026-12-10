@@ -2,8 +2,8 @@ package com.gabriel.prototype.exceptions.usuario;
 
 import com.gabriel.prototype.exceptions.EconomizaException;
 
-public abstract class UsuarioException extends EconomizaException {
-    protected UsuarioException(String message) {
+public class UsuarioException extends EconomizaException {
+    public UsuarioException(String message) {
         super(message);
     }
 }
