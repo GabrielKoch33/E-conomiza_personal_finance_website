@@ -12,7 +12,7 @@ import com.gabriel.prototype.models.Usuario;
 import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
-public class UsuarioRepository extends RepositorySupport<Usuario, Long> implements IUsuarioRepository, RowMapper<Usuario> {
+public class UsuarioRepository extends RepositorySupport<Usuario> implements IUsuarioRepository, RowMapper<Usuario> {
     private enum Colunas {
         ID("id_usuario"),
         NOME("nome"),

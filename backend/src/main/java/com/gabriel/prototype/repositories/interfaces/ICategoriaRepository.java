@@ -4,15 +4,18 @@ import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.Categoria;
 
 import java.sql.Connection;
+import java.util.List;
 import java.util.Optional;
 
 public interface ICategoriaRepository {
 
-    int save(Connection conn, Categoria categoria) throws DataAccessException;
+    Categoria save(Connection conn, Categoria categoria) throws DataAccessException;
 
-    int updateNome(Connection conn, Categoria categoria) throws DataAccessException;
+    int update(Connection conn, Categoria categoria) throws DataAccessException;
 
-    int deleteById(Connection conn, Categoria categoria) throws DataAccessException;
+    int deleteById(Connection conn, Long id) throws DataAccessException;
 
-    Optional<Categoria> findById(Connection conn, Categoria categoria) throws DataAccessException;
+    Optional<Categoria> findById(Connection conn, Long id) throws DataAccessException;
+
+    List<Categoria> listAll(Connection conn) throws DataAccessException;
 }

@@ -2,7 +2,9 @@ package com.gabriel.prototype.services;
 
 import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.dtos.request.UsuarioCadastroRequestDTO;
+import com.gabriel.prototype.dtos.request.UsuarioLoginRequestDTO;
 import com.gabriel.prototype.dtos.request.UsuarioUpdateRequestDTO;
+import com.gabriel.prototype.dtos.response.UsuarioResponseDTO;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.exceptions.EconomizaException;
 import com.gabriel.prototype.exceptions.usuario.UsuarioException;
@@ -12,7 +14,6 @@ import com.gabriel.prototype.repositories.interfaces.IUsuarioRepository;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Optional;
 
 public class UsuarioService {
     private final IUsuarioRepository usuarioRepository;
@@ -21,12 +22,7 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    /**
-     * Abrir a connection no Service permite que caso ocorra erro em alguma das operações, seja possível dar rollback
-     * Isso é muito importante em situações de manipulação de múltiplas tabelas.
-     * Meramente exemplo
-     * **/
-    public void save(UsuarioCadastroRequestDTO dto) throws UsuarioException, DataAccessException {
+    public void cadastrarUsuario(UsuarioCadastroRequestDTO dto) throws UsuarioException, DataAccessException {
         try (Connection conn = DBConnectionFactory.getConnection()) {
             Usuario usuario = new Usuario(null, dto.nome(), dto.username(), dto.senha());
             usuarioRepository.save(conn, usuario);
@@ -39,7 +35,7 @@ public class UsuarioService {
         }
     }
 
-    public void update(UsuarioUpdateRequestDTO dto) throws UsuarioException, DataAccessException  {
+    public UsuarioResponseDTO atualizarDadosUsuario(UsuarioUpdateRequestDTO dto) throws UsuarioException, DataAccessException  {
         try (Connection conn = DBConnectionFactory.getConnection()) {
             Usuario usuario = usuarioRepository.findById(conn, dto.id())
                                                .orElseThrow(() -> new UsuarioNaoEncontradoException());
@@ -50,13 +46,44 @@ public class UsuarioService {
             if (nome != null) usuario.setNome(nome);
             if (username != null) usuario.setUsername(username);
             if (senha != null) usuario.setSenha(senha);
-            //usuarioRepository.update(conn, id, );
+            usuarioRepository.update(conn, usuario);
+
+            return new UsuarioResponseDTO(
+                    usuario.getNome(),
+                    usuario.getUsername()
+            );
         }
         catch (SQLException e) {
             throw new DataAccessException(e);
         }
         catch (EconomizaException e) {
             throw new UsuarioException(e.getMessage());
+        }
+    }
+
+    public boolean excluirConta(Long id) throws DataAccessException {
+        try (Connection conn = DBConnectionFactory.getConnection()) {
+            return (usuarioRepository.deleteById(conn, id) >= 1); // caso n encontre o id retorna 0 (usuario não encontrado)
+        }
+        catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
+    }
+
+    public Usuario logar(UsuarioLoginRequestDTO dto) throws DataAccessException {
+        try (Connection conn = DBConnectionFactory.getConnection()) {
+            Usuario usuario = usuarioRepository.findByUsername(conn, dto.username())
+                                               .orElse(null);
+
+            if (usuario != null && usuario.getSenha().equals(dto.senha())) {
+                return usuario;
+            } else {
+                return null;
+            }
+
+        }
+        catch (SQLException e) {
+            throw new DataAccessException(e);
         }
     }
 }

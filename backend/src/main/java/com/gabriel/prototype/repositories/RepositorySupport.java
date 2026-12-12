@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public abstract class RepositorySupport<T, ID> {
+public abstract class RepositorySupport<T> {
     protected final String tabela;
     protected final String primaryKey;
 
@@ -17,13 +17,13 @@ public abstract class RepositorySupport<T, ID> {
         this.primaryKey = primaryKey;
     }
 
+    protected abstract Long extractId(T model);
+
     protected abstract T rowMapper(ResultSet rs) throws SQLException;
 
     protected abstract LinkedHashMap<String, Object> objectMapper(T model);
 
-    protected abstract ID extractId(T model);
-
-    public abstract Optional<T> findById(Connection conn, ID id) throws DataAccessException;
+    public abstract Optional<T> findById(Connection conn, Long id) throws DataAccessException;
 
     public List<T> listAll(Connection conn) throws DataAccessException {
         return List.of();
@@ -51,7 +51,7 @@ public abstract class RepositorySupport<T, ID> {
     public T save(
             Connection conn,
             T model
-    ) throws DataAccessException {
+    ) throws IllegalArgumentException, DataAccessException {
         if (model == null) throw new IllegalArgumentException("O model não pode ser nulo.");
 
         LinkedHashMap<String, Object> colunas = objectMapper(model);
@@ -91,10 +91,10 @@ public abstract class RepositorySupport<T, ID> {
     public int update(
             Connection conn,
             T model
-    ) throws DataAccessException {
+    ) throws IllegalArgumentException, DataAccessException {
         if (model == null) throw new IllegalArgumentException("O model não pode ser nulo.");
 
-        ID id = extractId(model);
+        Long id = extractId(model);
         if (id == null) throw new IllegalArgumentException("O ID não pode ser nulo para atualização.");
 
         LinkedHashMap<String, Object> colunas = objectMapper(model);
@@ -129,8 +129,8 @@ public abstract class RepositorySupport<T, ID> {
      **/
     public int deleteById(
             Connection conn,
-            ID id
-    ) throws DataAccessException {
+            Long id
+    ) throws IllegalArgumentException, DataAccessException {
         if (id == null) throw new IllegalArgumentException("O ID não pode ser nulo para exclusão.");
 
         String sql = "DELETE FROM " + this.tabela +

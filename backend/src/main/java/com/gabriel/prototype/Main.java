@@ -35,7 +35,7 @@ public class Main {
 //        src/main/java/com/gabriel/prototype/repositories/UsuarioRepository.java (junto com suas dependências de model/exceção) passou sem erros. O ./mvnw compile não rodou aqui por bloqueio de arquivo de lock no ~/.m2 dentro do
 //            ambiente isolado.
 //  • Git / Push: não fiz commit nem push porque:
-//        1. Já existem alterações suas em stage (UsuarioUpdateRequestDTO.java, UsuarioDadosResponseDTO.java e UsuarioNaoEncontradoException.java) além de arquivos em andamento fora do escopo desta tarefa — como
+//        1. Já existem alterações suas em stage (UsuarioUpdateRequestDTO.java, UsuarioDadosPessoaisResponseDTO.java e UsuarioNaoEncontradoException.java) além de arquivos em andamento fora do escopo desta tarefa — como
 //        src/main/java/com/gabriel/prototype/services/UsuarioService.java:53 (usuarioRepository.update(conn, id, );, que precisa ser ajustado para usuarioRepository.update(conn, usuario);) e os demais repositórios
 //        (CategoriaRepository, CofrinhoRepository, etc.) que ainda estendem a assinatura antiga do RepositorySupport.
 //        2. O diretório .git fica na pasta pai de backend e o push para origin exige acesso de rede externo.
