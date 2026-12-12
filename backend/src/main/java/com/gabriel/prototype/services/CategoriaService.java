@@ -3,8 +3,10 @@ package com.gabriel.prototype.services;
 import com.gabriel.prototype.database.DBConnectionFactory;
 import com.gabriel.prototype.dtos.request.CategoriaCriarDTO;
 import com.gabriel.prototype.exceptions.DataAccessException;
+import com.gabriel.prototype.exceptions.categoria.CategoriaDuplicadaException;
 import com.gabriel.prototype.models.Categoria;
 import com.gabriel.prototype.repositories.CategoriaRepository;
+import org.springframework.aop.scope.ScopedObject;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -18,12 +20,17 @@ public class CategoriaService {
 
     public void criarCategoria(CategoriaCriarDTO dto) throws DataAccessException {
         try (Connection conn = DBConnectionFactory.getConnection()) {
+
             Categoria categoria = new Categoria(
                     null,
                     dto.nome(),
                     dto.padrao(),
                     dto.usuarioCriador()
             );
+            if (categoriaRepository.categoryAlreadyExists(conn, categoria)) {
+                throw new CategoriaDuplicadaException();
+            }
+            categoriaRepository.save(conn, categoria);
         }
         catch (SQLException e) {
             throw new DataAccessException(e);
