@@ -92,8 +92,8 @@ CREATE TABLE tb_usuario (
 CREATE TABLE tb_categoria (
     id_categoria        BIGINT GENERATED ALWAYS AS IDENTITY,
     nome                VARCHAR(50) NOT NULL,
-    is_padrao           BOOLEAN NOT NULL DEFAULT FALSE,
     id_usuario_criador  BIGINT NULL,
+    is_padrao           BOOLEAN NOT NULL DEFAULT FALSE,
 
     CONSTRAINT pk_categoria
         PRIMARY KEY (id_categoria),

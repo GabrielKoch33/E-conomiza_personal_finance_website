@@ -8,11 +8,11 @@ import java.util.Optional;
 
 public interface IMetaRepository {
 
-    Long save(Connection conn, Meta meta) throws DataAccessException;
+    Meta save(Connection conn, Meta meta) throws DataAccessException;
 
     int update(Connection conn, Meta meta) throws DataAccessException;
 
-    int deleteById(Connection conn, Meta meta) throws DataAccessException;
+    int deleteById(Connection conn, Long id) throws DataAccessException;
 
-    Optional<Meta> findById(Connection conn, Meta meta) throws DataAccessException;
+    Optional<Meta> findById(Connection conn, Long id) throws DataAccessException;
 }

@@ -3,13 +3,18 @@ package com.gabriel.prototype.repositories;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.TransacaoBase;
 import com.gabriel.prototype.repositories.interfaces.ITransacaoRepository;
+import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 
-public class TransacaoRepository extends RepositorySupport implements ITransacaoRepository {
+public class TransacaoRepository extends RepositorySupport<TransacaoBase> implements ITransacaoRepository, RowMapper<TransacaoBase> {
 
-    public enum ColunasTransacao {
+    private enum Colunas {
         ID("id_transacao"),
         ID_USUARIO("id_usuario"),
         TIPO_TRANSACAO("tipo_transacao"),
@@ -19,7 +24,7 @@ public class TransacaoRepository extends RepositorySupport implements ITransacao
 
         private final String coluna;
 
-        ColunasTransacao(String coluna) {
+        Colunas(String coluna) {
             this.coluna = coluna;
         }
 
@@ -29,26 +34,53 @@ public class TransacaoRepository extends RepositorySupport implements ITransacao
     }
 
     public TransacaoRepository() {
-        super("tb_transacao");
+        super("tb_transacao", Colunas.ID.getColuna());
     }
 
     @Override
-    public Long save(Connection conn, TransacaoBase transacao) throws DataAccessException {
-        return 0L;
+    protected Long extractId(TransacaoBase transacao) {
+        return transacao.getId();
     }
 
     @Override
-    public int update(Connection conn, TransacaoBase transacao) throws DataAccessException {
-        return 0;
+    protected LinkedHashMap<String, Object> objectMapper(TransacaoBase transacao) {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(Colunas.ID_USUARIO.getColuna(),      transacao.getUsuarioTransacao().getId());
+        colunas.put(Colunas.TIPO_TRANSACAO.getColuna(),  transacao.getTipoTransacao());
+        colunas.put(Colunas.TIPO_OPERACAO.getColuna(),   transacao.getTipoOperacao());
+        colunas.put(Colunas.DATA_TRANSACAO.getColuna(),  transacao.getDataTransacao());
+        colunas.put(Colunas.VALOR_TRANSACAO.getColuna(), transacao.getValorTransacao());
+        return colunas;
+    }
+
+    // TODO: TransacaoBase é abstrata; definir como instanciar o subtipo concreto a partir do ResultSet
+    @Override
+    public TransacaoBase rowMapper(ResultSet rs) throws SQLException {
+        throw new UnsupportedOperationException("TransacaoBase é abstrata; rowMapper pendente da estratégia de instanciação do subtipo.");
     }
 
     @Override
-    public int deleteById(Connection conn, TransacaoBase transacao) throws DataAccessException {
-        return 0;
-    }
+    public Optional<TransacaoBase> findById(Connection conn, Long id) throws DataAccessException {
+        String sql = "SELECT " + Colunas.ID.getColuna() + ", "
+                               + Colunas.ID_USUARIO.getColuna() + ", "
+                               + Colunas.TIPO_TRANSACAO.getColuna() + ", "
+                               + Colunas.TIPO_OPERACAO.getColuna() + ", "
+                               + Colunas.DATA_TRANSACAO.getColuna() + ", "
+                               + Colunas.VALOR_TRANSACAO.getColuna() +
+                      " FROM " + this.tabela +
+                     " WHERE " + this.primaryKey + " = ?";
 
-    @Override
-    public Optional<TransacaoBase> findById(Connection conn, TransacaoBase transacao) throws DataAccessException {
-        return Optional.empty();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rowMapper(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
     }
 }

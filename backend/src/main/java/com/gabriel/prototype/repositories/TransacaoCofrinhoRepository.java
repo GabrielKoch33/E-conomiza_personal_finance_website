@@ -3,13 +3,18 @@ package com.gabriel.prototype.repositories;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.TransacaoCofrinho;
 import com.gabriel.prototype.repositories.interfaces.ITransacaoCofrinhoRepository;
+import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 
-public class TransacaoCofrinhoRepository extends RepositorySupport implements ITransacaoCofrinhoRepository {
+public class TransacaoCofrinhoRepository extends RepositorySupport<TransacaoCofrinho> implements ITransacaoCofrinhoRepository, RowMapper<TransacaoCofrinho> {
 
-    public enum ColunasTransacaoCofrinho {
+    private enum Colunas {
         ID("id_transacao_cofrinho"),
         ID_TRANSACAO("id_transacao"),
         TIPO_TRANSACAO("tipo_transacao"),
@@ -17,7 +22,7 @@ public class TransacaoCofrinhoRepository extends RepositorySupport implements IT
 
         private final String coluna;
 
-        ColunasTransacaoCofrinho(String coluna) {
+        Colunas(String coluna) {
             this.coluna = coluna;
         }
 
@@ -27,26 +32,49 @@ public class TransacaoCofrinhoRepository extends RepositorySupport implements IT
     }
 
     public TransacaoCofrinhoRepository() {
-        super("tb_transacao_cofrinho");
+        super("tb_transacao_cofrinho", Colunas.ID.getColuna());
     }
 
     @Override
-    public Long save(Connection conn, TransacaoCofrinho transacaoCofrinho) throws DataAccessException {
-        return 0L;
+    protected Long extractId(TransacaoCofrinho transacaoCofrinho) {
+        return transacaoCofrinho.getIdTransacaoCofrinho();
     }
 
     @Override
-    public int update(Connection conn, TransacaoCofrinho transacaoCofrinho) throws DataAccessException {
-        return 0;
+    protected LinkedHashMap<String, Object> objectMapper(TransacaoCofrinho transacaoCofrinho) {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(Colunas.ID_TRANSACAO.getColuna(),   transacaoCofrinho.getId());
+        colunas.put(Colunas.TIPO_TRANSACAO.getColuna(), transacaoCofrinho.getTipoTransacao());
+        colunas.put(Colunas.ID_COFRINHO.getColuna(),    transacaoCofrinho.getCofrinho().getId());
+        return colunas;
+    }
+
+    // TODO: definir como carregar os dados de tb_transacao, Usuario e Cofrinho (ex.: JOIN) para montar TransacaoCofrinho
+    @Override
+    public TransacaoCofrinho rowMapper(ResultSet rs) throws SQLException {
+        throw new UnsupportedOperationException("rowMapper de TransacaoCofrinho pendente da estratégia de carregamento das tabelas relacionadas.");
     }
 
     @Override
-    public int deleteById(Connection conn, TransacaoCofrinho transacaoCofrinho) throws DataAccessException {
-        return 0;
-    }
+    public Optional<TransacaoCofrinho> findById(Connection conn, Long id) throws DataAccessException {
+        String sql = "SELECT " + Colunas.ID.getColuna() + ", "
+                               + Colunas.ID_TRANSACAO.getColuna() + ", "
+                               + Colunas.TIPO_TRANSACAO.getColuna() + ", "
+                               + Colunas.ID_COFRINHO.getColuna() +
+                      " FROM " + this.tabela +
+                     " WHERE " + this.primaryKey + " = ?";
 
-    @Override
-    public Optional<TransacaoCofrinho> findById(Connection conn, TransacaoCofrinho transacaoCofrinho) throws DataAccessException {
-        return Optional.empty();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rowMapper(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
     }
 }

@@ -3,13 +3,18 @@ package com.gabriel.prototype.repositories;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.Cofrinho;
 import com.gabriel.prototype.repositories.interfaces.ICofrinhoRepository;
+import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 
-public class CofrinhoRepository extends RepositorySupport implements ICofrinhoRepository {
+public class CofrinhoRepository extends RepositorySupport<Cofrinho> implements ICofrinhoRepository, RowMapper<Cofrinho> {
 
-    public enum ColunasCofrinho {
+    private enum Colunas {
         ID("id_cofrinho"),
         ID_USUARIO_CRIADOR("id_usuario_criador"),
         DATA_CRIACAO("data_criacao"),
@@ -19,7 +24,7 @@ public class CofrinhoRepository extends RepositorySupport implements ICofrinhoRe
 
         private final String coluna;
 
-        ColunasCofrinho(String coluna) {
+        Colunas(String coluna) {
             this.coluna = coluna;
         }
 
@@ -29,26 +34,53 @@ public class CofrinhoRepository extends RepositorySupport implements ICofrinhoRe
     }
 
     public CofrinhoRepository() {
-        super("tb_cofrinho");
+        super("tb_cofrinho", Colunas.ID.getColuna());
     }
 
     @Override
-    public Long save(Connection conn, Cofrinho cofrinho) throws DataAccessException {
-        return 0L;
+    protected Long extractId(Cofrinho cofrinho) {
+        return cofrinho.getId();
     }
 
     @Override
-    public int update(Connection conn, Cofrinho cofrinho) throws DataAccessException {
-        return 0;
+    protected LinkedHashMap<String, Object> objectMapper(Cofrinho cofrinho) {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(Colunas.ID_USUARIO_CRIADOR.getColuna(),  cofrinho.getUsuario().getId());
+        colunas.put(Colunas.DATA_CRIACAO.getColuna(),        cofrinho.getDataCriacao());
+        colunas.put(Colunas.NOME.getColuna(),                cofrinho.getNome());
+        colunas.put(Colunas.VALOR_AUTO_DEPOSITO.getColuna(), cofrinho.getValorAutoDeposito());
+        colunas.put(Colunas.HAS_AUTO_DEPOSITO.getColuna(),   cofrinho.hasAutoDeposito());
+        return colunas;
+    }
+
+    // TODO: definir como obter o Usuario completo (ex.: JOIN com tb_usuario) para montar Cofrinho
+    @Override
+    public Cofrinho rowMapper(ResultSet rs) throws SQLException {
+        throw new UnsupportedOperationException("rowMapper de Cofrinho pendente da estratégia de carregamento de Usuario.");
     }
 
     @Override
-    public int deleteById(Connection conn, Cofrinho cofrinho) throws DataAccessException {
-        return 0;
-    }
+    public Optional<Cofrinho> findById(Connection conn, Long id) throws DataAccessException {
+        String sql = "SELECT " + Colunas.ID.getColuna() + ", "
+                               + Colunas.ID_USUARIO_CRIADOR.getColuna() + ", "
+                               + Colunas.DATA_CRIACAO.getColuna() + ", "
+                               + Colunas.NOME.getColuna() + ", "
+                               + Colunas.VALOR_AUTO_DEPOSITO.getColuna() + ", "
+                               + Colunas.HAS_AUTO_DEPOSITO.getColuna() +
+                      " FROM " + this.tabela +
+                     " WHERE " + this.primaryKey + " = ?";
 
-    @Override
-    public Optional<Cofrinho> findById(Connection conn, Cofrinho cofrinho) throws DataAccessException {
-        return Optional.empty();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rowMapper(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
     }
 }

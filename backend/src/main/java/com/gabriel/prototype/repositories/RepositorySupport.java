@@ -25,7 +25,7 @@ public abstract class RepositorySupport<T> {
 
     public abstract Optional<T> findById(Connection conn, Long id) throws DataAccessException;
 
-    public List<T> listAll(Connection conn) throws DataAccessException {
+    protected List<T> listAll(Connection conn, Long id) throws DataAccessException {
         return List.of();
     }
 
@@ -134,7 +134,8 @@ public abstract class RepositorySupport<T> {
         if (id == null) throw new IllegalArgumentException("O ID não pode ser nulo para exclusão.");
 
         String sql = "DELETE FROM " + this.tabela +
-                         " WHERE " + this.primaryKey + " = ?";
+                          " WHERE " + this.primaryKey + " = ?";
+
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setObject(1, id);
             return ps.executeUpdate();

@@ -89,4 +89,29 @@ public class UsuarioRepository extends RepositorySupport<Usuario> implements IUs
             throw new DataAccessException(e);
         }
     }
+
+    @Override
+    public boolean usuarioAlreadyExists(Connection conn, Usuario usuario) throws IllegalArgumentException, DataAccessException {
+        if (usuario == null) throw new IllegalArgumentException("O model não pode ser nulo.");
+
+
+        String sql = " SELECT EXISTS ( "+
+                            " SELECT 1 "+
+                              " FROM " + this.tabela +
+                             " WHERE " + Colunas.USERNAME.getColuna() + " = ?)";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, usuario.getUsername());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getBoolean(1);
+                }
+                return false;
+            }
+        }
+        catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
+    }
 }

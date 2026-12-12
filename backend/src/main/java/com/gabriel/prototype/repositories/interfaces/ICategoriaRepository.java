@@ -17,5 +17,10 @@ public interface ICategoriaRepository {
 
     Optional<Categoria> findById(Connection conn, Long id) throws DataAccessException;
 
-    List<Categoria> listAll(Connection conn) throws DataAccessException;
+    List<Categoria> listAll(Connection conn, Long id) throws DataAccessException;
+
+    List<Categoria> listAllEspecificCategories(Connection conn, Long id) throws DataAccessException;
+
+    boolean categoryAlreadyExists(Connection conn, Categoria categoria) throws DataAccessException;
+
 }

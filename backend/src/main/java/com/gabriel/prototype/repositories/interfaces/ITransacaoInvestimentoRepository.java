@@ -8,11 +8,11 @@ import java.util.Optional;
 
 public interface ITransacaoInvestimentoRepository {
 
-    Long save(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException;
+    TransacaoInvestimento save(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException;
 
     int update(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException;
 
-    int deleteById(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException;
+    int deleteById(Connection conn, Long id) throws DataAccessException;
 
-    Optional<TransacaoInvestimento> findById(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException;
+    Optional<TransacaoInvestimento> findById(Connection conn, Long id) throws DataAccessException;
 }

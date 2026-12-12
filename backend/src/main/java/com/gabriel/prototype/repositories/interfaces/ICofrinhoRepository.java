@@ -8,11 +8,11 @@ import java.util.Optional;
 
 public interface ICofrinhoRepository {
 
-    Long save(Connection conn, Cofrinho cofrinho) throws DataAccessException;
+    Cofrinho save(Connection conn, Cofrinho cofrinho) throws DataAccessException;
 
     int update(Connection conn, Cofrinho cofrinho) throws DataAccessException;
 
-    int deleteById(Connection conn, Cofrinho cofrinho) throws DataAccessException;
+    int deleteById(Connection conn, Long id) throws DataAccessException;
 
-    Optional<Cofrinho> findById(Connection conn, Cofrinho cofrinho) throws DataAccessException;
+    Optional<Cofrinho> findById(Connection conn, Long id) throws DataAccessException;
 }

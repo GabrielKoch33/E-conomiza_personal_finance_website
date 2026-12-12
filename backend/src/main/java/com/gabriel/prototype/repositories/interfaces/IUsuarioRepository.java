@@ -19,4 +19,6 @@ public interface IUsuarioRepository {
     Optional<Usuario> findByUsername(Connection conn, String username) throws DataAccessException;
 
     Optional<Usuario> findById(Connection conn, Long id) throws DataAccessException;
+
+    boolean usuarioAlreadyExists(Connection conn, Usuario usuario) throws DataAccessException;
 }

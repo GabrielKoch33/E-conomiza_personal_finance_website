@@ -3,13 +3,18 @@ package com.gabriel.prototype.repositories;
 import com.gabriel.prototype.exceptions.DataAccessException;
 import com.gabriel.prototype.models.TransacaoInvestimento;
 import com.gabriel.prototype.repositories.interfaces.ITransacaoInvestimentoRepository;
+import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 
-public class TransacaoInvestimentoRepository extends RepositorySupport implements ITransacaoInvestimentoRepository {
+public class TransacaoInvestimentoRepository extends RepositorySupport<TransacaoInvestimento> implements ITransacaoInvestimentoRepository, RowMapper<TransacaoInvestimento> {
 
-    public enum ColunasTransacaoInvestimento {
+    private enum Colunas {
         ID("id_transacao_investimento"),
         ID_TRANSACAO("id_transacao"),
         TIPO_TRANSACAO("tipo_transacao"),
@@ -17,7 +22,7 @@ public class TransacaoInvestimentoRepository extends RepositorySupport implement
 
         private final String coluna;
 
-        ColunasTransacaoInvestimento(String coluna) {
+        Colunas(String coluna) {
             this.coluna = coluna;
         }
 
@@ -27,26 +32,49 @@ public class TransacaoInvestimentoRepository extends RepositorySupport implement
     }
 
     public TransacaoInvestimentoRepository() {
-        super("tb_transacao_investimento");
+        super("tb_transacao_investimento", Colunas.ID.getColuna());
     }
 
     @Override
-    public Long save(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException {
-        return 0L;
+    protected Long extractId(TransacaoInvestimento transacaoInvestimento) {
+        return transacaoInvestimento.getIdTransacaoInvestimento();
     }
 
     @Override
-    public int update(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException {
-        return 0;
+    protected LinkedHashMap<String, Object> objectMapper(TransacaoInvestimento transacaoInvestimento) {
+        LinkedHashMap<String, Object> colunas = new LinkedHashMap<>();
+        colunas.put(Colunas.ID_TRANSACAO.getColuna(),      transacaoInvestimento.getId());
+        colunas.put(Colunas.TIPO_TRANSACAO.getColuna(),    transacaoInvestimento.getTipoTransacao());
+        colunas.put(Colunas.TIPO_INVESTIMENTO.getColuna(), transacaoInvestimento.getTipoInvestimento());
+        return colunas;
+    }
+
+    // TODO: TransacaoInvestimento é abstrata; definir como instanciar o subtipo concreto a partir do ResultSet
+    @Override
+    public TransacaoInvestimento rowMapper(ResultSet rs) throws SQLException {
+        throw new UnsupportedOperationException("TransacaoInvestimento é abstrata; rowMapper pendente da estratégia de instanciação do subtipo.");
     }
 
     @Override
-    public int deleteById(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException {
-        return 0;
-    }
+    public Optional<TransacaoInvestimento> findById(Connection conn, Long id) throws DataAccessException {
+        String sql = "SELECT " + Colunas.ID.getColuna() + ", "
+                               + Colunas.ID_TRANSACAO.getColuna() + ", "
+                               + Colunas.TIPO_TRANSACAO.getColuna() + ", "
+                               + Colunas.TIPO_INVESTIMENTO.getColuna() +
+                      " FROM " + this.tabela +
+                     " WHERE " + this.primaryKey + " = ?";
 
-    @Override
-    public Optional<TransacaoInvestimento> findById(Connection conn, TransacaoInvestimento transacaoInvestimento) throws DataAccessException {
-        return Optional.empty();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rowMapper(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        }
     }
 }
