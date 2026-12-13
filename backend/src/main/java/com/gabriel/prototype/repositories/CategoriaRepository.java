@@ -5,12 +5,9 @@ import com.gabriel.prototype.models.Categoria;
 import com.gabriel.prototype.repositories.interfaces.ICategoriaRepository;
 import com.gabriel.prototype.repositories.interfaces.RowMapper;
 
-import javax.xml.crypto.Data;
+
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class CategoriaRepository extends RepositorySupport<Categoria> implements ICategoriaRepository, RowMapper<Categoria> {
     private enum Colunas {
@@ -104,7 +101,7 @@ public class CategoriaRepository extends RepositorySupport<Categoria> implements
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     while (rs.next()) {
-                        resultado.add(null);
+                        resultado.add(rowMapper(rs));
                     }
                 }
             }
@@ -135,7 +132,7 @@ public class CategoriaRepository extends RepositorySupport<Categoria> implements
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     while (rs.next()) {
-                        resultado.add(null);
+                        resultado.add(rowMapper(rs));
                     }
                 }
             }
