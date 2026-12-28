@@ -51,7 +51,7 @@ public class Cofrinho {
         }
 
         public Builder valorAutoDeposito(BigDecimal valor) {
-            if (valor == null) throw new ValorAutoDepositoException();
+            if (valor == null || valor.compareTo(BigDecimal.ZERO) < 0) throw new ValorAutoDepositoException();
             if (valor.compareTo(BigDecimal.ZERO) == 0) {
                 this.hasAutoDeposito(false);
                 this.valorAutoDeposito = valor;
