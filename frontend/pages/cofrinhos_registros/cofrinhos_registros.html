@@ -1,0 +1,32 @@
+<div class="barra_filtros">
+    <select class="filtro" data-filtro="periodo" data-opcoes="periodo" aria-label="Filtrar por data">
+        <option value="">Data</option>
+    </select>
+    <select class="filtro" data-filtro="cofrinho" aria-label="Filtrar por cofrinho">
+        <option value="">Cofrinho</option>
+    </select>
+    <select class="filtro" data-filtro="operacao" data-opcoes="operacaoCofrinho" aria-label="Filtrar por operação">
+        <option value="">Operação</option>
+    </select>
+</div>
+
+<div class="barra_acoes">
+    <button type="button" class="botao botao_principal" data-acao="novo">Novo registro</button>
+    <button type="button" class="botao" data-acao="editar" disabled>Editar</button>
+    <button type="button" class="botao" data-acao="excluir" disabled>Excluir</button>
+</div>
+
+<table class="tabela" role="grid" aria-label="Registros dos cofrinhos">
+    <thead role="rowgroup">
+        <tr role="row">
+            <th role="columnheader">Data</th>
+            <th role="columnheader">Descrição</th>
+            <th role="columnheader">Cofrinho</th>
+            <th role="columnheader">Operação</th>
+            <th role="columnheader">Valor</th>
+        </tr>
+    </thead>
+    <tbody role="rowgroup" data-linhas></tbody>
+</table>
+
+<nav class="paginacao" aria-label="Paginação" data-paginacao></nav>

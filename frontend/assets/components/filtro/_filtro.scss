@@ -1,0 +1,42 @@
+@use "../../../styles/globals/colors" as *;
+
+.barra_filtros
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
+    gap: 12px;
+}
+
+.filtro
+{
+    appearance: none;
+
+    width: 100%;
+    height: 39px;
+    padding: 0 32px 0 14px;
+
+    color: $cor-texto-secundario;
+    text-overflow: ellipsis;
+
+    background-color: $cor-branca;
+    /* Setinha do protótipo desenhada com dois triângulos */
+    background-image:
+        linear-gradient(to top right, transparent 50%, $cor-texto-escuro 50%),
+        linear-gradient(to top left, transparent 50%, $cor-texto-escuro 50%);
+    background-repeat: no-repeat;
+    background-position: right 18px center, right 15px center;
+    background-size: 3px 4px;
+    border: 1px solid $cor-borda-sistema;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    &.filtro_ativo {
+        color: $cor-texto-escuro;
+        border-color: $cor-verde-principal;
+    }
+
+    option {
+        color: $cor-texto-escuro;
+    }
+}

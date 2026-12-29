@@ -1,0 +1,20 @@
+@charset "UTF-8";
+/* Cores principais */
+/* Cores de interação */
+/* Cores de superfície */
+/* Cores de bordas */
+/* Cores de texto */
+/* Cores de sombra */
+/* Paleta do sistema (extraída dos protótipos em telas/) */
+.icone_categoria {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-weight: 600;
+  color: #2f8552;
+  background-color: #ddf3e3;
+  border-radius: 8px;
+}
+
+/*# sourceMappingURL=movimentacoes_categorias.css.map */

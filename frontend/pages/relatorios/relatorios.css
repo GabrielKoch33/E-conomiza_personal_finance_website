@@ -1,0 +1,24 @@
+@charset "UTF-8";
+/* Cores principais */
+/* Cores de interação */
+/* Cores de superfície */
+/* Cores de bordas */
+/* Cores de texto */
+/* Cores de sombra */
+/* Paleta do sistema (extraída dos protótipos em telas/) */
+.pagina_relatorios {
+  align-content: stretch;
+}
+
+/* Moldura tracejada de "Módulo atual.png" */
+.relatorios_vazio {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  font-size: 16px;
+  color: #66756c;
+  border: 1px dashed #dce8e0;
+  border-radius: 14px;
+}
+
+/*# sourceMappingURL=relatorios.css.map */

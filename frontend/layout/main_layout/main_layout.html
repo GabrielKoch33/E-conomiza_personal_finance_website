@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-conomiza</title>
+    <link rel="stylesheet" href="/styles/globals/base.css">
+    <link rel="stylesheet" href="/assets/components/components.css">
+    <link rel="stylesheet" href="/layout/main_layout/main_layout.css">
+    <script type="module" src="/layout/main_layout/main_layout.js"></script>
+</head>
+<body class="layout">
+    <aside class="menu_lateral">
+        <a class="logo" href="#/dashboards">
+            <span class="logo_simbolo" aria-hidden="true"></span>
+            E-conomiza
+        </a>
+        <nav aria-label="Módulos">
+            <ul class="menu">
+                <li data-modulo="dashboards">
+                    <a class="menu_item" href="#/dashboards">Dashboards</a>
+                </li>
+                <li data-modulo="movimentacoes">
+                    <a class="menu_item" href="#/movimentacoes/registros">Movimentações</a>
+                    <ul class="submenu" hidden>
+                        <li><a class="submenu_item" href="#/movimentacoes/categorias">Categorias</a></li>
+                        <li><a class="submenu_item" href="#/movimentacoes/registros">Registros</a></li>
+                    </ul>
+                </li>
+                <li data-modulo="cofrinhos">
+                    <a class="menu_item" href="#/cofrinhos/metas">Cofrinhos</a>
+                    <ul class="submenu" hidden>
+                        <li><a class="submenu_item" href="#/cofrinhos/metas">Metas x Cofrinhos</a></li>
+                        <li><a class="submenu_item" href="#/cofrinhos/registros">Registros</a></li>
+                    </ul>
+                </li>
+                <li data-modulo="investimentos">
+                    <a class="menu_item" href="#/investimentos/ativos">Investimentos</a>
+                    <ul class="submenu" hidden>
+                        <li><a class="submenu_item" href="#/investimentos/ativos">Ativos</a></li>
+                        <li><a class="submenu_item" href="#/investimentos/registros">Registros</a></li>
+                    </ul>
+                </li>
+                <li data-modulo="relatorios">
+                    <a class="menu_item" href="#/relatorios">Relatórios</a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <header class="topo">
+        <h1 class="topo_titulo" id="titulo_modulo"></h1>
+        <dl class="resumo">
+            <div>
+                <dt>Saldo</dt>
+                <dd data-resumo="saldo">—</dd>
+            </div>
+            <div>
+                <dt>Em cofrinhos</dt>
+                <dd data-resumo="emCofrinhos">—</dd>
+            </div>
+            <div>
+                <dt>Em investimentos</dt>
+                <dd data-resumo="emInvestimentos">—</dd>
+            </div>
+        </dl>
+        <div class="perfil">
+            <span class="perfil_foto" aria-hidden="true"></span>
+            <span id="nome_usuario">Perfil</span>
+            <button type="button" class="perfil_configuracoes" aria-label="Configurações" title="Configurações (em breve)" disabled>⚙️</button>
+        </div>
+    </header>
+
+    <!-- O conteúdo de cada página (pages/) entra aqui -->
+    <main class="conteudo" id="conteudo"></main>
+</body>
+</html>

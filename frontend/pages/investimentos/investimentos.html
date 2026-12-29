@@ -1,0 +1,19 @@
+<div class="lista_grupos" id="grupos_ativos"></div>
+<p class="ativos_vazio" id="ativos_vazio" hidden>Você ainda não tem ativos.</p>
+
+<template id="modelo_grupo">
+    <section class="grupo_ativos">
+        <h2 class="divisor" data-campo="titulo"></h2>
+        <div class="grade_ativos"></div>
+    </section>
+</template>
+
+<template id="modelo_ativo">
+    <article class="cartao ativo">
+        <div class="ativo_icone" aria-hidden="true" data-campo="icone"></div>
+        <h3 class="ativo_ticker" data-campo="ticker"></h3>
+        <p>Quantidade: <span data-campo="quantidade"></span></p>
+        <p>Preço médio: <span data-campo="precoMedio"></span></p>
+        <p>Total: <span data-campo="total"></span></p>
+    </article>
+</template>

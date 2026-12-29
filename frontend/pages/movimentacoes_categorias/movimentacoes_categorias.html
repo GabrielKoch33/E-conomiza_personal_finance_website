@@ -1,0 +1,30 @@
+<div class="barra_filtros">
+    <select class="filtro" data-filtro="nome" aria-label="Filtrar por nome">
+        <option value="">Nome</option>
+    </select>
+    <select class="filtro" data-filtro="tipo" data-opcoes="operacaoMovimentacao" aria-label="Filtrar por tipo">
+        <option value="">Tipo</option>
+    </select>
+    <select class="filtro" data-filtro="origem" data-opcoes="origemCategoria" aria-label="Filtrar por origem">
+        <option value="">Origem</option>
+    </select>
+</div>
+
+<div class="barra_acoes">
+    <button type="button" class="botao botao_principal" data-acao="novo">Nova categoria</button>
+    <button type="button" class="botao" data-acao="editar" disabled>Editar</button>
+    <button type="button" class="botao" data-acao="excluir" disabled>Excluir</button>
+</div>
+
+<table class="tabela" role="grid" aria-label="Categorias">
+    <thead role="rowgroup">
+        <tr role="row">
+            <th role="columnheader">Código</th>
+            <th role="columnheader">Título</th>
+            <th role="columnheader">Lançamentos</th>
+        </tr>
+    </thead>
+    <tbody role="rowgroup" data-linhas></tbody>
+</table>
+
+<nav class="paginacao" aria-label="Paginação" data-paginacao></nav>

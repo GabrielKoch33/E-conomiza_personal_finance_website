@@ -1,0 +1,20 @@
+@use "../../styles/globals/colors" as *;
+
+.pagina_relatorios
+{
+    align-content: stretch;
+}
+
+/* Moldura tracejada de "Módulo atual.png" */
+.relatorios_vazio
+{
+    display: grid;
+    place-items: center;
+    min-height: 300px;
+
+    font-size: 16px;
+    color: $cor-texto-secundario;
+
+    border: 1px dashed $cor-borda-sistema;
+    border-radius: 14px;
+}

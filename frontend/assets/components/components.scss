@@ -1,0 +1,10 @@
+/* Reúne todos os componentes em um único CSS, carregado uma vez pelo layout */
+@use "botao/botao";
+@use "filtro/filtro";
+@use "tabela/tabela";
+@use "paginacao/paginacao";
+@use "cartao/cartao";
+@use "divisor/divisor";
+@use "campos/campos";
+@use "modal/modal";
+@use "grafico/grafico";

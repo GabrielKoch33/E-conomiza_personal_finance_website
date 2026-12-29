@@ -1,0 +1,57 @@
+.pagina_dashboards
+{
+    grid-template-columns: 7fr 5fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+        "saldo categorias"
+        "movimento categorias";
+    align-content: stretch;
+}
+
+.painel
+{
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    min-width: 0;
+}
+
+.painel_saldo { grid-area: saldo; }
+.painel_movimento { grid-area: movimento; }
+
+.painel_categorias
+{
+    grid-area: categorias;
+    gap: 12px;
+    text-align: center;
+
+    .painel_grafico {
+        align-content: start;
+        gap: 14px;
+    }
+}
+
+.painel_grafico
+{
+    display: grid;
+    min-width: 0;
+}
+
+.painel_cabecalho
+{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+@media (max-width: 1100px)
+{
+    .pagina_dashboards {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas:
+            "saldo"
+            "movimento"
+            "categorias";
+    }
+}

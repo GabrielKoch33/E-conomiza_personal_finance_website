@@ -1,0 +1,56 @@
+@use "colors" as *;
+
+@font-face
+{
+    font-family: "Figtree";
+    src: url("/assets/fonts/figtree.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+*
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body
+{
+    font-family: "Figtree", Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.2;
+    color: $cor-texto-escuro;
+    background-color: $cor-fundo-sistema;
+}
+
+button,
+input,
+select
+{
+    font: inherit;
+    color: inherit;
+}
+
+a
+{
+    color: inherit;
+    text-decoration: none;
+}
+
+ul
+{
+    list-style: none;
+}
+
+/* Garante que o atributo hidden vença qualquer display: grid */
+[hidden]
+{
+    display: none !important;
+}
+
+:focus-visible
+{
+    outline: 2px solid $cor-verde-principal;
+    outline-offset: 2px;
+}

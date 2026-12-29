@@ -1,0 +1,19 @@
+<div class="lista_cofrinhos" id="cofrinhos_com_meta"></div>
+<h2 class="divisor divisor_central" id="divisor_sem_meta" hidden>Cofrinhos sem meta</h2>
+<div class="lista_cofrinhos" id="cofrinhos_sem_meta"></div>
+<p class="cofrinhos_vazio" id="cofrinhos_vazio" hidden>Você ainda não tem cofrinhos.</p>
+
+<template id="modelo_cofrinho">
+    <article class="cartao cofrinho">
+        <div class="cofrinho_nivel" role="img">
+            <div class="cofrinho_preenchido"></div>
+        </div>
+        <div class="cofrinho_dados">
+            <h3 class="cofrinho_nome" data-campo="nome"></h3>
+            <p class="cofrinho_criacao">Criado em <span data-campo="dataCriacao"></span></p>
+            <p class="cofrinho_atual">Atual: <span data-campo="valorAtual"></span></p>
+            <p class="cofrinho_detalhe" data-campo="detalhe"></p>
+            <button type="button" class="botao botao_principal">Guardar dinheiro</button>
+        </div>
+    </article>
+</template>

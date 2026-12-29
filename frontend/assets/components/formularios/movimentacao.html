@@ -1,0 +1,27 @@
+<div class="alternador" role="radiogroup" aria-label="Tipo" data-nome="tipoOperacao" data-opcoes="operacaoMovimentacao"></div>
+<label class="campo">
+    Valor
+    <input type="text" name="valorTransacao" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off" required>
+</label>
+<label class="campo">
+    Descrição
+    <input type="text" name="descricao" placeholder="Ex.: mercado" maxlength="100" required>
+</label>
+<label class="campo">
+    Data
+    <input type="date" name="dataTransacao" required>
+</label>
+<div class="campos_lado_a_lado">
+    <label class="campo">
+        Categoria
+        <select name="idCategoria" required>
+            <option value="">Selecione</option>
+        </select>
+    </label>
+    <label class="campo">
+        Meio de pagamento
+        <select name="meioDePagamento" data-opcoes="meioDePagamento" required>
+            <option value="">Selecione</option>
+        </select>
+    </label>
+</div>

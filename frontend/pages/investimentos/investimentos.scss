@@ -1,0 +1,52 @@
+@use "../../styles/globals/colors" as *;
+
+.lista_grupos,
+.grupo_ativos
+{
+    display: grid;
+    gap: 24px;
+}
+
+.grade_ativos
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 24px;
+}
+
+.ativo
+{
+    display: grid;
+    gap: 12px;
+    color: $cor-texto-secundario;
+}
+
+.ativo_icone
+{
+    display: grid;
+    place-items: center;
+
+    height: 110px;
+
+    font-size: 22px;
+    font-weight: 600;
+    color: $cor-verde-principal;
+
+    background-color: $cor-verde-claro;
+    border-radius: 10px;
+}
+
+.ativo_ticker
+{
+    font-size: 18px;
+    font-weight: 600;
+    color: $cor-texto-escuro;
+    overflow-wrap: anywhere;
+}
+
+.ativos_vazio
+{
+    padding: 40px;
+    color: $cor-texto-secundario;
+    text-align: center;
+}

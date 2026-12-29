@@ -1,0 +1,88 @@
+@use "../../styles/globals/colors" as *;
+
+.lista_cofrinhos
+{
+    display: grid;
+    gap: 24px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.cofrinho
+{
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    display: grid;
+    align-items: center;
+    gap: 40px;
+    padding: 24px 20px;
+}
+
+/* O nível sobe de baixo para cima conforme o cofrinho enche */
+.cofrinho_nivel
+{
+    height: 250px;
+
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+
+    background-color: $cor-verde-claro;
+    border-radius: 40px;
+}
+
+.cofrinho_preenchido
+{
+    height: 0;
+    background-color: $cor-laranja;
+}
+
+.cofrinho_dados
+{
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+
+.cofrinho_nome
+{
+    font-size: 24px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cofrinho_criacao
+{
+    color: $cor-texto-secundario;
+}
+
+.cofrinho_atual
+{
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.cofrinho_detalhe
+{
+    font-size: 16px;
+}
+
+.cofrinhos_vazio
+{
+    padding: 40px;
+    color: $cor-texto-secundario;
+    text-align: center;
+}
+
+@media (max-width: 700px)
+{
+    .cofrinho {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .cofrinho_nivel {
+        height: 160px;
+    }
+}

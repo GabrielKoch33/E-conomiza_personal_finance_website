@@ -1,0 +1,16 @@
+@use "../../../styles/globals/colors" as *;
+
+.cartao
+{
+    padding: 20px;
+
+    background-color: $cor-branca;
+    border: 1px solid $cor-borda-sistema;
+    border-radius: 14px;
+}
+
+.cartao_titulo
+{
+    font-size: 16px;
+    font-weight: 600;
+}
