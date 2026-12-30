@@ -1,13 +1,13 @@
-### Backend (Maven / Spring Boot) ###
-backend/HELP.md
-backend/target/
-backend/guia
-backend/.mvn/wrapper/maven-wrapper.jar
-!backend/**/src/main/**/target/
-!backend/**/src/test/**/target/
-backend/build/
-!backend/**/src/main/**/build/
-!backend/**/src/test/**/build/
+### Maven / Spring Boot ###
+HELP.md
+target/
+guia
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
 ### STS ###
 .apt_generated
@@ -25,15 +25,14 @@ backend/build/
 *.ipr
 
 ### NetBeans ###
-backend/nbproject/private/
-backend/nbbuild/
-backend/dist/
-backend/nbdist/
-backend/.nb-gradle/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
 
 ### VS Code ###
 .vscode/
-.idea/
 .env
 
 
